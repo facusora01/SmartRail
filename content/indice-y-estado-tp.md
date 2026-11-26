@@ -1,38 +1,33 @@
 # Smart Rail – Red WAN regional (TA048 Redes)
 
-Índice del trabajo práctico y estado al 30/10/2026.
+Índice del trabajo práctico y estado al 26/11/2026. La fuente de verdad del diseño es la pestaña «Versión condensada» del documento del Drive, exportada en [`version-condensada.md`](version-condensada.md).
 
 ## Entregables
 
 | Pieza | Dónde está | Notas |
 | :---- | :---- | :---- |
-| Enunciado | TP FINAL REDES.pdf (esta carpeta) | Pide una presentación de al menos 10 slides. |
-| Borrador inicial | SmartRail\_Red\_WAN \- borrador inicial (16-10).pdf (esta carpeta) | Versión de mediados de octubre, sin talleres ni proveedores. |
-| Presentación (16 slides) | [https\://claude.ai/artifact/KrenBAkAyYatUSXvUfcgnE](https://claude.ai/artifact/KrenBAkAyYatUSXvUfcgnE) | Se descarga como PowerPoint o PDF desde Compartir › Exportar. |
-| Web interactiva: recorrido por paradas | [https\://claude.ai/artifact/Tqfz3P1DcKxAJ39bvfxhKA](https://claude.ai/artifact/Tqfz3P1DcKxAJ39bvfxhKA) | Página "Recorrido interactivo de la red". |
-| Web interactiva: la red por dentro | misma dirección, página "La red por dentro" | Fig. 1 troncal animada, Fig. 2 estación, Fig. 3 Talleres Rosario. |
-| Material de cátedra | carpeta REDES-VOLPI (clases 1 a 12\) | Fuente de los criterios técnicos. |
-
-Importante: la presentación y la web son privadas hasta que se compartan desde su menú Compartir. Sin eso, los links no abren para el resto del grupo.
+| Enunciado | TP FINAL REDES.pdf (carpeta del Drive) | Pide una presentación de al menos 10 slides. |
+| Documento del TP | Google Doc, pestaña «Versión condensada» | Secciones 1 a 11 y Anexo A. |
+| Presentación | [https\://claude.ai/artifact/KrenBAkAyYatUSXvUfcgnE](https://claude.ai/artifact/KrenBAkAyYatUSXvUfcgnE) | Reparto en la pestaña «Presentación: reparto 5 personas». |
+| Portal web | `site/index.html` (GitHub Pages) | Cinco simulaciones y las tablas del documento. |
+| Material de cátedra | carpeta REDES-VOLPI (clases 1 a 12) | Fuente de los criterios técnicos. |
 
 ## Diseño en una línea
 
-Estrella con el CCO de Retiro como núcleo y seis sedes: Retiro (CCO y data center), Campana, San Pedro, San Nicolás, Rosario (terminal) y Talleres Rosario. Enlace principal VPN MPLS (candidato Telecom) y respaldo por Internet con VPN IPSec y SD-WAN de otro operador (candidato Claro). Una VLAN por servicio (10 datos, 20 voz, 30 video, 40 OT, 99 gestión), OSPF por áreas y eBGP con los operadores. El CCO necesita unos 301 Mbps con margen (enlace comercial de 500 Mbps).
+Estrella doble: Retiro (CCO y data center) es el centro principal y Rosario (terminal) el secundario, que toma su lugar si Retiro desaparece. Cinco sedes y 193 pasos a nivel: 37 por fibra monomodo a su estación (6 Campana, 8 San Pedro, 11 San Nicolás, 12 Rosario) y 156 con router propio y VPN IPsec al CCO. Cada sede tiene MPLS, respaldo por Internet de otro proveedor con VPN IPsec (SD-WAN en FortiGate) e Internet local; Retiro y Rosario suman un Internet dedicado de 200 Mbps para los pasos a nivel. VLAN 10, 20, 30, 40, 41, 50 y 99; subred 10.S.V.0/24; OSPF por áreas sobre túneles y eBGP con el operador solo para transporte. El CCO necesita 194,7 Mbps con margen (se contratan 200).
 
-## Hecho
+## Estado por sección
 
-- Presentación de 16 slides que cubre todos los puntos del enunciado: descripción, justificación, objetivos, alcance, servicios, ancho de banda, tecnologías (nivel informativo), proveedores, topología física y lógica, direccionamiento y enrutamiento, equipamiento, seguridad perimetral, monitoreo (SNMP y NetFlow) y cierre.  
-- Web interactiva con el recorrido por paradas y tres figuras animadas de la red.
-
-## Para revisar
-
-- Supuestos de tráfico: cantidades de cámaras, llamadas y datos por sede, y en especial los de Talleres Rosario (24 cámaras, 10 llamadas, unos 200 sensores).  
-- Portada: completar integrantes, cátedra y fecha.  
-- Numeración de las etiquetas de sección dentro de las slides.  
-- Cómo se integra OSPF con el servicio MPLS del operador.  
-- Agregados respecto del planteo original: VLAN 40 de OT y subestaciones.  
-- Cobertura real de Telecom y Claro en Campana, San Pedro y San Nicolás.
-
-## Falta hacer
-
-- Actualizar el documento de análisis (el borrador de octubre) con los talleres, los proveedores y los 301 Mbps.
+| Sección | Estado | Pendiente |
+| :---- | :---- | :---- |
+| 1 a 5 | Hecho | — |
+| 6 Dimensionamiento | Revisar | Si el OT fijo de Rosario (10 Mbps) incluye talleres; explicitar las 16 cámaras de paso a nivel del Internet dedicado. |
+| 7 Tecnologías | Hecho | — |
+| 8.1 a 8.3 | Hecho | Figura de 8.1 con talleres. |
+| 8.4, 8.5.1, 8.5.2 | Hecho | Figuras: talleres en Rosario, routers WAN en par en Retiro, Rosario sin Internet dedicado. |
+| 8.5.3 Sedes menores | Hecho | Qué puerto del FortiGate 80F es el tercer WAN. |
+| 8.5.4 Paso a nivel | Hecho | — |
+| 8.6 Resiliencia | Hecho | — |
+| 9 Presupuesto | Hecho | Cotizar Fortinet, NVR, cámaras, teléfonos, UPS y servidores con otro proveedor. |
+| 10 Conclusiones | Hecho | — |
+| 11 Decisiones de costo | Decidir | Las tres primeras cambian la cantidad de accesos: requieren acuerdo. |

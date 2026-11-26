@@ -475,9 +475,9 @@ button{font-family:inherit}
 <div style="max-width: 1232px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px">
 <p style="margin: 0; font-size: 14px; letter-spacing: 3px; text-transform: uppercase; color: {{accent}}; font-weight: 500">TA048 Redes · Smart Rail · Ramal Retiro–Rosario</p>
 <h1 style="margin: 0; font-family: 'Oswald', Arial, sans-serif; font-size: 48px; font-weight: 500; line-height: 1.1; color: #F4F1EA">Anatomía de la red, parada por parada</h1>
-<p style="margin: 0; font-size: 18px; line-height: 1.5; color: #B9C5CF; max-width: 760px">Recorré el ramal desde el data center de Retiro hasta los talleres de Rosario. En cada parada, la red aparece desarmada en sus partes: tocá una para ver qué hace, qué servicio transporta y cómo se implementa.</p>
+<p style="margin: 0; font-size: 18px; line-height: 1.5; color: #B9C5CF; max-width: 760px">Recorré el ramal desde el data center de Retiro hasta la terminal de Rosario, que es además el sitio de respaldo del CCO. En cada parada, la red aparece desarmada en sus partes: tocá una para ver qué hace, qué servicio transporta y cómo se implementa.</p>
 <div style="display: flex; gap: 12px; flex-wrap: wrap"><a href="SmartRail-2-La-red-por-dentro.html" style="min-height: 44px; display: inline-flex; align-items: center; padding: 0 20px; border-radius: 999px; background: {{accent}}; color: #14202B; font-size: 16px; font-weight: 600; text-decoration: none">Ver la red por dentro: servicios y tendido animados →</a>
-<a href="SmartRail-3-Simulacion.html" style="min-height: 44px; display: inline-flex; align-items: center; padding: 0 20px; border-radius: 999px; border: 2px solid #E8A33D; color: #F4F1EA; font-size: 16px; font-weight: 600; text-decoration: none">Abrir la simulación en el mapa →</a></div>
+<a href="SmartRail-5-Sistema-en-vivo.html" style="min-height: 44px; display: inline-flex; align-items: center; padding: 0 20px; border-radius: 999px; border: 2px solid #E8A33D; color: #F4F1EA; font-size: 16px; font-weight: 600; text-decoration: none">Ver el sistema en vivo →</a></div>
 </div>
 </header>
 
@@ -500,7 +500,7 @@ button{font-family:inherit}
 </div>
 <div style="display: flex; flex-wrap: wrap; gap: 20px; padding: 16px 8px 0; font-size: 14px; color: #4A5661">
 <span style="display: flex; align-items: center; gap: 8px"><span style="width: 18px; height: 18px; border-radius: 50%; border: 4px solid #1F7A8C; box-sizing: border-box; background: #FBFAF6"></span>Sede con enlace principal al CCO</span>
-<span style="display: flex; align-items: center; gap: 8px"><span style="width: 14px; height: 14px; border-radius: 50%; border: 4px solid #8A96A0; box-sizing: border-box; background: #FBFAF6"></span>Subestación (campo, a relevar)</span>
+<span style="display: flex; align-items: center; gap: 8px"><span style="width: 14px; height: 14px; border-radius: 50%; border: 4px solid #8A96A0; box-sizing: border-box; background: #FBFAF6"></span>Pasos a nivel del tramo (OT/SCADA)</span>
 <span style="display: flex; align-items: center; gap: 8px"><span style="width: 18px; height: 18px; border-radius: 50%; background: {{accent}}"></span>Parada seleccionada</span>
 </div>
 </section>
@@ -585,7 +585,7 @@ button{font-family:inherit}
 </div>
 </div>
 
-<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #5A6671">Valores del borrador del TP: estimaciones a validar con el relevamiento. Las subestaciones y la VLAN 40 de OT son una ampliación propuesta respecto del deck.</p>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #5A6671">Valores de la versión condensada del TP (noviembre de 2026). Los modelos son de referencia; la elección definitiva de tecnología y proveedor queda para una etapa posterior.</p>
 </aside>
 
 </section>
@@ -607,76 +607,79 @@ class Component extends DCLogic {
       kindLabel: o.kindLabel,
       summary: o.summary,
       metrics: [
-        { label: "Cámaras", value: o.cams + " · " + (o.cams * 2) + " Mbps" },
-        { label: "Llamadas simultáneas", value: o.calls + " · " + o.voz + " Mbps" },
-        { label: "Datos", value: o.data + " Mbps" },
-        { label: "Enlace con 30 %", value: o.link + " Mbps" }
+        { label: "Cámaras en vivo al CCO", value: o.cams + " de " + o.camsTot + " · " + (o.cams * 2) + " Mbps" },
+        { label: "Llamadas VoIP pico", value: o.calls + " · " + o.voz + " Mbps" },
+        { label: "Pasos a nivel por fibra", value: String(o.pan) },
+        { label: "MPLS · respaldo · Internet", value: o.mpls + " · " + o.bak + " · " + o.inet + " Mbps" }
       ],
-      netNote: "Bloque " + o.net + ".0.0/16 · área OSPF " + o.area + ". Una VLAN por servicio.",
+      netNote: "Bloque " + o.net + ".0.0/16 · área OSPF " + o.area + " · el FortiGate es ABR y publica " + o.net + ".0.0/16 y 10.60." + o.S + ".0/24. Gateway .1 en el FortiGate.",
       rows: [
-        { vlan: "10", uso: "Datos: despacho, señalización, venta", subred: o.net + ".10.0/24" },
-        { vlan: "20", uso: "Voz (prioridad máxima, EF)", subred: o.net + ".20.0/24" },
-        { vlan: "30", uso: "Video CCTV", subred: o.net + ".30.0/24" },
-        { vlan: "99", uso: "Gestión de equipos", subred: o.net + ".99.0/24" }
+        { vlan: "10", uso: "Datos IT: venta de pasajes, ERP, correo (AF21)", subred: o.net + ".10.0/24" },
+        { vlan: "20", uso: "Voz de despacho y administrativa (EF)", subred: o.net + ".20.0/24" },
+        { vlan: "30", uso: "Video CCTV (AF41 clips, AF42 en vivo)", subred: o.net + ".30.0/24" },
+        { vlan: "40", uso: "OT de la estación (CS5, crítica)", subred: o.net + ".40.0/24" },
+        { vlan: "41", uso: "Tránsito OT-PaN al firewall", subred: "10.60." + o.S + ".240/28" },
+        { vlan: "50", uso: "Wi-Fi e Internet (sale local)", subred: o.net + ".50.0/24" },
+        { vlan: "99", uso: "Gestión: SNMP, NetFlow, syslog (CS2)", subred: o.net + ".99.0/24" }
       ],
       parts: [
-        { title: "Enlace WAN", layer: "Capa 1 y 2 · acceso al operador",
-          text: "Enlace principal hacia el CCO de " + o.link + " Mbps con margen (" + o.total + " Mbps estimados sin margen). Si cae, la sede sigue conectada por Internet.",
-          impl: o.wan },
-        { title: "Router de borde", layer: "Capa 3 · enrutamiento",
-          text: "Un router por sede. Termina el enlace principal y el acceso a Internet de respaldo, y anuncia las redes de la sede por OSPF.",
-          impl: "Área OSPF " + o.area + " conectada al área 0 del CCO. Túnel VPN IPSec gestionado por SD-WAN para el respaldo." },
-        { title: "Firewall", layer: "Seguridad perimetral",
-          text: "Filtra por IP, protocolo y puerto y aplica una política distinta a cada VLAN. Frena escaneos de puertos y SYN flood.",
-          impl: "El video (VLAN 30) solo es accesible desde el CCO; la gestión (VLAN 99) solo por SSH desde la red de administración." },
-        { title: "Switch capa 3", layer: "Capa 2 y 3 · VLAN y QoS",
-          text: "Separa los servicios en cuatro VLAN y marca el tráfico para que la voz pase primero, luego los datos críticos y al final el video.",
-          impl: "VLAN 10, 20, 30 y 99 dentro de " + o.net + ".0.0/16. Marcas DSCP sugeridas: EF voz, AF31 datos, AF21 video, CS2 gestión." },
-        { title: "Acceso PoE y terminales", layer: "Servicios de la sede",
+        { title: "Tres accesos WAN", layer: "Capa 1 y 2 · operadores",
+          text: "MPLS de " + o.mpls + " Mbps (" + o.wan + " Mbps con margen, incluidos sus " + o.pan + " pasos a nivel), respaldo por Internet de otro proveedor de " + o.bak + " Mbps (" + o.crit + " Mbps críticos) e Internet local de " + o.inet + " Mbps para la navegación.",
+          impl: o.bakImpl },
+        { title: "FortiGate 80F: router y SD-WAN", layer: "Capa 3 · enrutamiento",
+          text: "Termina el MPLS y el respaldo, arma túneles sobre los dos caminos hacia Retiro (y hacia Rosario, de reserva) y elige el camino según latencia, jitter y pérdida.",
+          impl: "Loopback 10.255.0." + o.S + "/32, enlace CE–PE " + o.cepe + "/30, eBGP con el operador (AS 650" + o.S + ") solo para transporte. OSPF punto a multipunto: túnel por MPLS costo 10, por Internet costo 100; hacia Rosario 200 y 1000." },
+        { title: "FortiGate 80F: firewall y zonas", layer: "Seguridad perimetral",
+          text: "Separa las zonas IT, voz, video, OT y OT-PaN. Marca el DSCP según la VLAN de entrada y en la salida WAN pone OT y voz en prioridad estricta.",
+          impl: "OT y voz reservan el 30 % del enlace; video y datos IT van en colas ponderadas y son lo primero que se recorta. La zona OT-PaN solo habla con el SCADA, gestión y el VMS del CCO." },
+        { title: "Switch PoE y agregación OT", layer: "Capa 2 y 3 · acceso",
+          text: "FortiSwitch 148F-FPOE (48 PoE+) para teléfonos, cámaras, access points y equipos OT" + (o.extraSw ? ", más un 124F-FPOE porque se necesitan 57 puertos" : "") + ". Al lado, un switch capa 3 GLC-G6328P-24 recibe los pasos a nivel.",
+          impl: "Un puerto ruteado por paso a nivel con su /28 y un conversor GLC-MC-006 en chasis GLC-CHMC-001; bandeja de fibra GLC-BANFO-SCPC x24 (" + o.fibers + " fibras de 24 en uso)." },
+        { title: "Terminales y gabinete de andén", layer: "Servicios de la sede",
           text: o.endpoints,
-          impl: "Switches de acceso con PoE: cámaras y teléfonos IP reciben datos y energía por un solo cable." },
-        { title: "Cableado y rack", layer: "Capa 1 · infraestructura",
-          text: o.cabling,
-          impl: "Canal de cobre de 100 m como máximo, incluidos los patchcords. Fibra monomodo OS2 hacia el exterior, con conectores inspeccionados y limpios." }
+          impl: "El extremo del andén queda a " + o.anden + " en línea recta: con el recorrido real supera los 90 m del UTP, así que va un gabinete IP65 con switch GLC-G6310PF-8-12 unido por fibra OM3." },
+        { title: "Grabación, energía y rack", layer: "Capa 1 · infraestructura",
+          text: "NVR de 4 bahías con 30 días de grabación (" + o.tb + "); al CCO suben en vivo solo " + o.cams + " cámaras y los clips de evento.",
+          impl: "UPS online de 1,5 kVA y rack GLC-RACKP-30U-60. PoE en el rack: " + o.poe + ", por debajo del 65 % del switch." }
       ]
     };
   }
 
-  substation(from, to, net) {
+  substation(from, to, net, n, near) {
     return {
-      name: "Subestaciones " + from + "–" + to,
-      short: "Sub.",
+      name: "Pasos a nivel " + from + "–" + to,
+      short: "PaN",
       kind: "sub",
-      kindLabel: "Subestación · campo",
-      summary: "Puntos de campo a lo largo de la traza entre " + from + " y " + to + ": energía, señalización y pasos a nivel. Se conectan a la estación más cercana. Cantidad y ubicación a relevar.",
+      kindLabel: "Pasos a nivel · OT/SCADA",
+      summary: n + " pasos a nivel vehiculares en el tramo " + from + "–" + to + " (OpenStreetMap). Los que están a menos de 5 km de " + to + " llegan por fibra a esa estación (A1); el resto tiene router propio con VPN IPsec directa al CCO (A4). La barrera la maneja siempre el controlador local: la red solo supervisa.",
       metrics: [
-        { label: "Se conecta a", value: "Estación " + to },
-        { label: "Medio", value: "Fibra monomodo" },
-        { label: "Telemetría", value: "MQTT / OPC UA" },
-        { label: "Segmento", value: "OT (propuesta)" }
+        { label: "En el tramo", value: String(n) },
+        { label: "Por fibra a " + to + " (A1)", value: near + " en total" },
+        { label: "Tráfico continuo", value: "≈0,1 Mbps c/u" },
+        { label: "Video", value: "4 Mbps solo ante un evento" }
       ],
-      netNote: "Usa el bloque de la estación " + to + ". La red OT queda separada de la corporativa.",
+      netNote: "Un /28 por paso a nivel (6 en uso, 8 de reserva). Los A1 de " + to + " usan " + net + "; los A4, 10.60.128.0/20.",
       rows: [
-        { vlan: "40", uso: "OT: control y telemetría (propuesta)", subred: net + ".40.0/24" },
-        { vlan: "30", uso: "Cámaras de pasos a nivel", subred: net + ".30.0/24" },
-        { vlan: "99", uso: "Gestión del switch industrial", subred: net + ".99.0/24" }
+        { vlan: "OT-PaN", uso: "Pasos a nivel A1 de " + to, subred: net },
+        { vlan: "41", uso: "Tránsito al firewall de la estación", subred: net.replace(".0/24", ".240/28") },
+        { vlan: "OT-PaN", uso: "Pasos a nivel A4 (router propio)", subred: "10.60.128.0/20" }
       ],
       parts: [
-        { title: "Enlace a la estación", layer: "Capa 1 · fibra óptica",
-          text: "Fibra monomodo hasta la estación más cercana: alcanza la distancia, no la afecta la interferencia electromagnética y aísla eléctricamente.",
-          impl: "Fibra OS2 tendida sobre la traza ferroviaria, con conectores inspeccionados antes de conectar." },
-        { title: "Switch industrial", layer: "Capa 2 · Ethernet industrial",
-          text: "Soporta temperatura, vibración y ruido eléctrico del entorno ferroviario. Admite VLAN y topología en anillo para recuperarse ante fallas.",
-          impl: "Gabinete con alimentación protegida; anillo redundante entre subestaciones cuando haya más de una por tramo." },
-        { title: "Controlador y gateway", layer: "OT · automatización",
-          text: "El PLC o RTU controla la instalación; el gateway traduce sus protocolos (por ejemplo Modbus) a telemetría que el CCO puede leer.",
-          impl: "Publicación de eventos por MQTT u OPC UA hacia el CCO. Modbus no cifra, por eso no sale del segmento OT." },
-        { title: "Sensores y cámaras", layer: "Campo · servicios",
-          text: "Estado de barreras, energía y alarmas de los pasos a nivel. Las cámaras del paso a nivel se suman al video de la estación.",
-          impl: "Las cámaras van por la VLAN 30 de la estación; los sensores, por el segmento OT." },
-        { title: "Segmento OT", layer: "Seguridad · segmentación IT/OT",
-          text: "La red de control queda separada de la red corporativa: convergen los datos, no el acceso.",
-          impl: "Propuesta: VLAN 40 con firewall entre OT e IT. Es una ampliación respecto del deck, que hoy incluye la señalización en la VLAN 10." }
+        { title: "Acceso al CCO", layer: "A1 fibra · A4 router propio",
+          text: "A1: fibra monomodo armada en estrella sobre un cable troncal a lo largo de la vía hasta el switch de agregación OT de " + to + ", y de ahí al CCO por su MPLS. A4: Internet fijo donde hay cobertura o 5G de dos operadores, con túnel VPN IPsec iniciado por el gabinete.",
+          impl: "Cada paso a nivel tiene dos accesos: el principal y un 5G de respaldo. El túnel A4 funciona detrás de CGNAT y tiene un segundo destino: el FortiGate de Rosario." },
+        { title: "Gabinete de borde", layer: "Computador · switch · router 5G",
+          text: "Computador de borde, switch GLC-G6310PF-8-12 (8 PoE+ y 1 SFP FO-1476) y router 5G de dos chips. Junta estado, alarmas, telemetría y video, y los guarda si se corta el enlace.",
+          impl: "Baterías, fuente de 24 V y panel solar donde no hay red; informa baterías, energía, temperatura y puerta." },
+        { title: "Controlador de barreras SIL", layer: "Seguridad funcional",
+          text: "Maneja barreras, luces y campana con los sensores cableados. Es preexistente y certificado; la red solo lee su estado.",
+          impl: "Lectura por Modbus TCP 502 o IEC 60870-5-104. El computador de borde nunca le envía órdenes." },
+        { title: "Sensores y cámara", layer: "Campo",
+          text: "Sensores de aproximación A y B a 1.040–1.250 m de cada lado (25–30 s de anticipo a 150 km/h), detector en el cruce, cámara con analítica y gateway LoRaWAN con sensores de vía.",
+          impl: "La cámara graba en el gabinete y transmite un clip de 4 Mbps (AF41) solo ante un vehículo detenido, una falla de barrera o a pedido." },
+        { title: "Zona OT-PaN", layer: "Seguridad · IEC 62443",
+          text: "Solo habla con el SCADA del CCO (10.10.40.0/24) y su copia en Rosario (10.50.40.0/24), con gestión (10.10.99.0/24) y con el VMS (10.10.30.0/24).",
+          impl: "Todo lo demás queda bloqueado, incluido el tráfico entre pasos a nivel; no hay puertos abiertos desde Internet." }
       ]
     };
   }
@@ -688,39 +691,41 @@ class Component extends DCLogic {
       short: "Data center",
       kind: "dc",
       kindLabel: "Data center",
-      summary: "Aloja los sistemas centrales: despacho, señalización, venta de pasajes, telefonía IP y grabación del video. Comparte el sitio de Retiro con el CCO y es el núcleo de la estrella.",
+      summary: "Concentra los servicios que usan todas las sedes: SCADA central, central telefónica, grabación de video, venta de pasajes, ERP y servicios de red. Como una falla acá afecta a toda la línea, es el punto más protegido.",
       metrics: [
-        { label: "Nivel objetivo", value: "Tier II–III" },
-        { label: "Energía", value: "UPS N+1 y generador" },
-        { label: "Proveedores (candidatos)", value: "Telecom + Claro" },
+        { label: "Accesos", value: "4 de 200 Mbps" },
+        { label: "Firewalls", value: "2 FortiGate 200G en clúster" },
+        { label: "Túneles", value: "164 de 2.000" },
         { label: "Bloque", value: "10.10.0.0/16" }
       ],
-      netNote: "Bloque 10.10.0.0/16 · área OSPF 0 (backbone). Sesión eBGP con el proveedor.",
+      netNote: "Bloque 10.10.0.0/16 · área OSPF 0. La .1 de las VLAN 10, 20, 30 y 99 está en el core; la de las 40 y 50, en el FortiGate. Publica además 10.60.128.0/20.",
       rows: [
-        { vlan: "10", uso: "Servidores de aplicaciones y datos", subred: "10.10.10.0/24" },
-        { vlan: "20", uso: "Central de telefonía IP", subred: "10.10.20.0/24" },
-        { vlan: "30", uso: "Grabación de video", subred: "10.10.30.0/24" },
-        { vlan: "99", uso: "Gestión de equipos", subred: "10.10.99.0/24" }
+        { vlan: "10", uso: "Venta de pasajes, ERP, correo, AD", subred: "10.10.10.0/24" },
+        { vlan: "20", uso: "Central telefónica y gateway de radio", subred: "10.10.20.0/24" },
+        { vlan: "30", uso: "Grabación de video y VMS", subred: "10.10.30.0/24" },
+        { vlan: "40", uso: "SCADA central e historiador", subred: "10.10.40.0/24" },
+        { vlan: "50", uso: "Wi-Fi e Internet", subred: "10.10.50.0/24" },
+        { vlan: "99", uso: "Gestión: SNMP, NetFlow, syslog", subred: "10.10.99.0/24" }
       ],
       parts: [
-        { title: "Accesos de telecomunicaciones", layer: "Capa 1 y 2 · WAN",
-          text: "Acá llega el tráfico de las cinco sedes, talleres incluidos: unos 231,5 Mbps, ≈301 Mbps con margen. En el mercado conviene un enlace de 500 Mbps.",
-          impl: "Dos operadores de grupos distintos y dos cuartos de entrada, como pide un nivel Tier III: principal VPN MPLS (candidato: Telecom) y respaldo por Internet con VPN IPSec y SD-WAN (candidato: Claro)." },
-        { title: "Routers de borde en alta disponibilidad", layer: "Capa 3 · enrutamiento",
-          text: "Terminan los enlaces principales de todas las sedes y el acceso a Internet. Si uno falla, el otro toma el servicio.",
-          impl: "Sesión eBGP con el operador para intercambiar rutas; OSPF hacia adentro con el área 0." },
-        { title: "Par de firewalls", layer: "Seguridad perimetral",
-          text: "Protegen el perímetro del data center y separan las zonas: corporativa, operación ferroviaria (OT), video y gestión.",
-          impl: "Filtrado por IP, protocolo y puerto; cifrado TLS en las aplicaciones; acceso remoto del personal solo por VPN." },
-        { title: "Core de capa 3 duplicado", layer: "Capa 2 y 3 · núcleo",
-          text: "Enruta entre VLAN y concentra el backbone OSPF. Está duplicado para que una falla no corte la operación.",
-          impl: "Switches de core redundantes y switches de distribución hacia los racks de servidores." },
-        { title: "Servidores y almacenamiento", layer: "Servicios centrales",
-          text: "Aplicaciones de despacho, señalización y venta; central de telefonía IP; grabación del video de las 70 cámaras del ramal y los talleres.",
-          impl: "[Capacidad de servidores y almacenamiento a dimensionar con el relevamiento.]" },
-        { title: "Cableado, racks y energía", layer: "Capa 1 · infraestructura",
-          text: "Infraestructura física del sitio, pensada para mantenerse sin cortar el servicio.",
-          impl: "Cobre Cat 6A S/FTP, fibra multimodo OM4 entre racks, racks cerrados de 19 pulgadas, UPS N+1 y generador." }
+        { title: "Cuatro accesos de 200 Mbps", layer: "Capa 1 y 2 · WAN",
+          text: "MPLS (194,7 Mbps con margen), respaldo por Internet de otro proveedor (111,5 Mbps críticos), Internet local (136,5 Mbps) e Internet dedicado para los túneles de los 156 pasos a nivel lejanos (103,5 Mbps).",
+          impl: "Dos FortiSwitch 108F de borde reparten cada acceso a los dos FortiGate. El respaldo es siempre de otro proveedor que el MPLS." },
+        { title: "Clúster FortiGate 200G", layer: "Capa 3 · firewall y SD-WAN",
+          text: "Dos FortiGate que funcionan como un solo router con un único acceso MPLS: hub principal de los túneles. Si falla el activo, el otro toma su lugar en uno o dos segundos.",
+          impl: "Usa como máximo 800 Mbps (soporta 6 Gbps con seguridad activa) y cierra 164 túneles. Loopback 10.255.0.10, AS 65010, túneles 172.17.1.1 (MPLS) y 172.17.2.1 (Internet)." },
+        { title: "Core capa 3 duplicado", layer: "Capa 2 y 3 · núcleo",
+          text: "Dos FortiSwitch 1024E para IT, voz, video y gestión, con servidores a 10 Gbps. El OT y el Wi-Fi pasan por el FortiGate.",
+          impl: "Cinco FortiSwitch 148F-FPOE de acceso: 160 teléfonos, 24 cámaras, 10 access points, 8 puestos del CCO y el videowall (1.612 W de 3.700 W)." },
+        { title: "Servidores", layer: "Servicios centrales",
+          text: "Dos servidores SCADA (activo y en espera), dos hosts de virtualización y un NAS para venta, ERP, correo, central telefónica, DNS, DHCP, AD y monitoreo.",
+          impl: "Copia de los servicios críticos en cada host. La copia de reserva del SCADA está en Rosario, apagada y con la base replicada." },
+        { title: "Grabación de video", layer: "Video · VLAN 30",
+          text: "40 cámaras durante 30 días (25,9 TB a 2 Mbps) y los clips de los pasos a nivel.",
+          impl: "36 TB útiles en RAID 6. Dos gabinetes de andén IP65 con las 16 cámaras del andén, unidos por OM3 (extremo a ~290 m)." },
+        { title: "Energía y racks", layer: "Capa 1 · infraestructura",
+          text: "Dos UPS online de 10 kVA: cada una sola soporta los ~5,8 kW de la sala.",
+          impl: "Tres racks GLC-RACKP-45U-10, cable Cat 6A CE-1428 y fibra OM3 entre racks." }
       ]
     };
     const cco = {
@@ -728,112 +733,107 @@ class Component extends DCLogic {
       short: "CCO Retiro",
       kind: "cco",
       kindLabel: "Centro de control",
-      summary: "Desde acá se supervisa todo el ramal: despacho por voz, señalización y video de andenes y pasos a nivel. Recibe el tráfico de las cinco sedes, incluidos los talleres.",
+      summary: "Desde acá se supervisa todo el ramal: despacho por voz y radio, SCADA de los 193 pasos a nivel y video de andenes. Recibe el tráfico de las cuatro estaciones y de los pasos a nivel.",
       metrics: [
-        { label: "Cámaras recibidas", value: "70 · 140 Mbps" },
-        { label: "Llamadas simultáneas", value: "75 · 6,5 Mbps" },
-        { label: "Datos", value: "85 Mbps" },
-        { label: "Enlace con 30 %", value: "≈301 Mbps" }
+        { label: "Personas", value: "200 · 100 usuarios" },
+        { label: "Llamadas VoIP pico", value: "40" },
+        { label: "Cámaras", value: "40 (locales)" },
+        { label: "MPLS con 30 %", value: "194,7 → 200 Mbps" }
       ],
-      netNote: "Comparte el bloque 10.10.0.0/16 con el data center · área OSPF 0.",
+      netNote: "Comparte el bloque 10.10.0.0/16 con el data center · área OSPF 0 con todos los túneles SD-WAN.",
       rows: [
-        { vlan: "10", uso: "Consolas de señalización y despacho", subred: "10.10.10.0/24" },
+        { vlan: "10", uso: "Puestos administrativos", subred: "10.10.10.0/24" },
         { vlan: "20", uso: "Telefonía de despacho (EF)", subred: "10.10.20.0/24" },
-        { vlan: "30", uso: "Monitores de video", subred: "10.10.30.0/24" },
+        { vlan: "30", uso: "Videowall y monitores", subred: "10.10.30.0/24" },
+        { vlan: "40", uso: "Consolas SCADA (CS5)", subred: "10.10.40.0/24" },
         { vlan: "99", uso: "Gestión y monitoreo", subred: "10.10.99.0/24" }
       ],
       parts: [
-        { title: "Enlace WAN agregado", layer: "Capa 1 y 2 · WAN",
-          text: "Recibe los cinco enlaces principales: los talleres y las cuatro estaciones. Con margen necesita unos 301 Mbps.",
-          impl: "Enlace principal MPLS o dedicado; respaldo por Internet con VPN IPSec y SD-WAN." },
-        { title: "Puestos de despacho", layer: "Voz · VLAN 20",
-          text: "Telefonía IP de despacho con prioridad máxima. La voz viaja sobre UDP (RTP) y no tolera retardo ni jitter.",
-          impl: "Marca DSCP EF y cola prioritaria en toda la ruta hasta las estaciones." },
-        { title: "Monitores de video", layer: "Video · VLAN 30",
-          text: "Muestran las cámaras de andenes y pasos a nivel de todo el ramal.",
-          impl: "Acceso solo para roles autorizados; tráfico aislado en su VLAN con prioridad media (AF21)." },
-        { title: "Consolas de señalización", layer: "Datos críticos · VLAN 10",
-          text: "Supervisan la señalización y el despacho de trenes. Es el tráfico de datos más crítico de la red.",
-          impl: "Prioridad alta (AF31) y aplicaciones servidas desde el data center." },
+        { title: "Lo que llega por la WAN", layer: "Capa 1 y 2 · WAN",
+          text: "Por el MPLS, las cuatro estaciones y sus 37 pasos a nivel por fibra: 149,8 Mbps, 194,7 con margen. Por el Internet dedicado, los túneles de los 156 pasos a nivel lejanos: 103,5 Mbps con margen.",
+          impl: "Se contratan 200 Mbps en cada acceso. Si cae el MPLS, por el respaldo llegan 111,5 Mbps críticos." },
+        { title: "Puestos de despacho y radio", layer: "Voz · VLAN 20",
+          text: "Telefonía IP de despacho y el gateway que pasa la radio maquinista–CCO a VoIP. Es la segunda prioridad, después del OT.",
+          impl: "EF (46), señalización CS3; cola estricta nivel 2 con tope del 10 %." },
+        { title: "Consolas SCADA", layer: "OT · VLAN 40",
+          text: "Estado de señales, sensores de vía, pasos a nivel y posición de los trenes. Poco tráfico pero sin tolerancia a demoras.",
+          impl: "CS5 (40), cola estricta nivel 1 con tope del 20 %. Concentrador VPN de los pasos a nivel en la zona OT-PaN." },
+        { title: "Videowall", layer: "Video · VLAN 30",
+          text: "Muestra cámaras, SCADA y estado de la red. Recibe en vivo 24 cámaras de las estaciones y los clips de los pasos a nivel.",
+          impl: "AF42 en vivo y AF41 clips; si cae un MPLS, el video en vivo de esa sede se corta y sigue grabando en su NVR." },
         { title: "Gestión de red", layer: "Operación · VLAN 99",
-          text: "Vigila la disponibilidad de equipos y enlaces y analiza el tráfico por servicio y por sede.",
-          impl: "SNMP para disponibilidad, NetFlow para tráfico y seguimiento de latencia, jitter y pérdida de la voz. Administración por SSH." },
-        { title: "Switches de acceso PoE", layer: "Capa 1 y 2 · acceso",
-          text: "Conectan y alimentan teléfonos IP y puestos de trabajo del centro de control.",
-          impl: "Cobre Cat 6A; uplinks redundantes hacia el core del data center." }
+          text: "Vigila equipos y enlaces: así el CCO ve una caída apenas ocurre.",
+          impl: "SNMP para disponibilidad, NetFlow para tráfico y syslog. CS2 con mínimo garantizado del 5 %." },
+        { title: "Si cae el CCO", layer: "Continuidad · 8.6.1",
+          text: "Rosario pasa a ser el centro de la estrella: OSPF lleva los túneles a Rosario y el jefe de operación enciende a mano la copia del SCADA.",
+          impl: "Recuperación de 15 a 30 minutos, con los cruces siempre protegidos. Nunca hay dos SCADA activos." }
       ]
     };
-    const talleres = {
-      name: "Talleres Rosario",
-      short: "Talleres Rosario",
+    const ep = (ph, pc, cams, aps) => ph + " teléfonos IP (con " + pc + " PC detrás), " + cams + " cámaras, " + aps + " access points GLC-AP-G630-PRO y 2 equipos OT.";
+    const campana = this.station({ name: "Estación Campana", short: "Campana", kindLabel: "Sede menor",
+      summary: "Estación regional con 30 personas. Además de su propio tráfico, recibe por fibra monomodo 6 pasos a nivel cercanos y los sube al CCO por su MPLS.",
+      net: "10.20", S: 20, area: 1, cams: 4, camsTot: 12, calls: 8, voz: "0,7", pan: 6, mpls: 50, bak: 20, inet: 20, wan: "34,2", crit: "18,6", cepe: "172.16.0.4",
+      bakImpl: "Respaldo por cablemódem de 20 Mbps de otro proveedor (Campana tiene nodo REFEFO e IFRANET). Si cae el MPLS, viajan OT, voz, datos IT, gestión y clips; el video en vivo se corta.",
+      endpoints: ep(30, 15, "6 + 6", 2), anden: "~130–145 m", fibers: 12, tb: "7,8 TB", poe: "324 W de 740 W" });
+    const sanpedro = this.station({ name: "Estación San Pedro", short: "San Pedro", kindLabel: "Sede menor · punto crítico",
+      summary: "Única sede sin nodo REFEFO: el más cercano está en Baradero, a ~21 km. Recibe por fibra 8 pasos a nivel cercanos.",
+      net: "10.30", S: 30, area: 2, cams: 4, camsTot: 10, calls: 6, voz: "0,5", pan: 8, mpls: 50, bak: 20, inet: 20, wan: "32,6", crit: "17,0", cepe: "172.16.0.8",
+      bakImpl: "Respaldo recomendado: radioenlace a Baradero con torres de ~30 m (100 Mbps o más, fijos). Mientras se construyen, router 4G/5G de dos chips, que después queda como tercer camino y acceso de gestión.",
+      endpoints: ep(24, 12, "6 + 4", 2), anden: "~95 m", fibers: 16, tb: "6,5 TB", poe: "282 W de 740 W" });
+    const sannicolas = this.station({ name: "Estación San Nicolás", short: "San Nicolás", kindLabel: "Sede menor",
+      summary: "La sede menor de mayor demanda: 40 personas y 11 pasos a nivel por fibra, el máximo entre las sedes menores.",
+      net: "10.40", S: 40, area: 3, cams: 6, camsTot: 16, calls: 10, voz: "0,9", pan: 11, mpls: 50, bak: 30, inet: 30, wan: "44,2", crit: "23,4", cepe: "172.16.0.12", extraSw: true,
+      bakImpl: "Respaldo por cablemódem de 30 Mbps de otro proveedor (tiene nodo REFEFO). Si cae el MPLS, viajan OT, voz, datos IT, gestión y clips; el video en vivo se corta.",
+      endpoints: ep(40, 20, "10 + 6", 3), anden: "~100 m", fibers: 22, tb: "10,4 TB", poe: "464 W en dos switches" });
+    const rosario = {
+      name: "Rosario: terminal y respaldo del CCO",
+      short: "Rosario",
       kind: "station",
-      kindLabel: "Talleres de mantenimiento",
-      summary: "Sede separada de la terminal de Rosario donde se mantienen vagones, locomotoras y maquinaria. Tiene mucha más instrumentación que una estación: cámaras en naves y playa de vías, y sensores en cada máquina.",
+      kindLabel: "Terminal · sitio de respaldo",
+      summary: "Cabecera norte, a ~300 km de Retiro, y la sede más grande después de Retiro. Es el hub secundario: si Retiro desaparece, toma su lugar como centro de la estrella.",
       metrics: [
-        { label: "Cámaras", value: "24 · 48 Mbps" },
-        { label: "Llamadas simultáneas", value: "10 · 0,9 Mbps" },
-        { label: "Sensores de maquinaria", value: "≈200 · 1,6 Mbps" },
-        { label: "Enlace con 30 %", value: "90 Mbps" }
+        { label: "Cámaras en vivo al CCO", value: "10 de 30 · 20 Mbps" },
+        { label: "Llamadas VoIP pico", value: "25 · 2,2 Mbps" },
+        { label: "Pasos a nivel por fibra", value: "12" },
+        { label: "Accesos", value: "MPLS, respaldo e Internet de 100 + dedicado de 200" }
       ],
-      netNote: "Bloque 10.51.0.0/16 (el hueco junto a Rosario) · área OSPF 5. Suma la VLAN 40 de OT. Cantidades supuestas, a relevar.",
+      netNote: "Bloque 10.50.0.0/16 · área OSPF 4. Pasos a nivel en 10.60.50.0/24 (10.60.50.240/28 de tránsito). Su copia del SCADA (10.50.40.0/24) está habilitada en las reglas OT-PaN de todas las estaciones.",
       rows: [
-        { vlan: "10", uso: "Puestos y sistemas de mantenimiento", subred: "10.51.10.0/24" },
-        { vlan: "20", uso: "Voz (prioridad máxima, EF)", subred: "10.51.20.0/24" },
-        { vlan: "30", uso: "Cámaras de naves y playa de vías", subred: "10.51.30.0/24" },
-        { vlan: "40", uso: "OT: sensores de maquinaria", subred: "10.51.40.0/24" },
-        { vlan: "99", uso: "Gestión de equipos", subred: "10.51.99.0/24" }
+        { vlan: "10", uso: "Datos IT", subred: "10.50.10.0/24" },
+        { vlan: "20", uso: "Voz y central telefónica secundaria", subred: "10.50.20.0/24" },
+        { vlan: "30", uso: "Video CCTV y NVR", subred: "10.50.30.0/24" },
+        { vlan: "40", uso: "OT y copia de reserva del SCADA", subred: "10.50.40.0/24" },
+        { vlan: "41", uso: "Tránsito OT-PaN", subred: "10.60.50.240/28" },
+        { vlan: "50", uso: "Wi-Fi de pasajeros y personal", subred: "10.50.50.0/24" },
+        { vlan: "99", uso: "Gestión", subred: "10.50.99.0/24" }
       ],
       parts: [
-        { title: "Enlace WAN propio", layer: "Capa 1 y 2 · acceso al operador",
-          text: "Al estar separada de la terminal, la sede tiene su propio enlace al data center de Retiro: unos 90 Mbps con margen (68,9 Mbps estimados).",
-          impl: "VPN MPLS con acceso Metro Ethernet (candidato: Telecom). Como el tramo a Rosario es el de mayor demanda, puede compartir con la terminal un enlace dedicado de un mayorista de fibra, por ejemplo Silica Networks. Respaldo por Internet de otro operador (candidato: Claro)." },
-        { title: "Router y firewall", layer: "Capa 3 · seguridad",
-          text: "Un router de borde y un firewall con política por VLAN. La red OT de las máquinas queda separada de la red corporativa.",
-          impl: "Área OSPF 5 conectada al área 0 del CCO; túnel VPN IPSec gestionado por SD-WAN para el respaldo." },
-        { title: "Switch capa 3", layer: "Capa 2 y 3 · VLAN y QoS",
-          text: "Arma las cinco VLAN de la sede (datos, voz, video, OT y gestión) y prioriza la voz.",
-          impl: "VLAN 10, 20, 30, 40 y 99 dentro de 10.51.0.0/16." },
-        { title: "Anillo industrial", layer: "Capa 2 · Ethernet industrial",
-          text: "Switches industriales en las naves, unidos en un anillo de fibra: si se corta un tramo, el tráfico vuelve por el otro lado.",
-          impl: "Switches preparados para temperatura, vibración y ruido eléctrico; anillo con protocolo de recuperación, por ejemplo MRP." },
-        { title: "Sensores de maquinaria", layer: "OT · mantenimiento predictivo",
-          text: "Vibración, temperatura y corriente de tornos de ruedas, compresores y bancos de prueba. Unos 200 sensores, con un mensaje de 1 KB por segundo cada uno, suman ≈1,6 Mbps.",
-          impl: "Un gateway traduce Modbus a MQTT u OPC UA hacia el data center; la telemetría no sale del segmento OT sin pasar por el firewall." },
-        { title: "Cámaras y cableado", layer: "Capa 1 · infraestructura",
-          text: "24 cámaras en naves, playa de vías y accesos: 48 Mbps hacia la grabación del data center.",
-          impl: "Cobre S/FTP en las naves por la interferencia de la maquinaria, Cat 6 UTP en oficinas y fibra monomodo entre naves." }
+        { title: "Cuatro accesos", layer: "Capa 1 y 2 · WAN",
+          text: "MPLS de 100 Mbps (83,8 con margen), respaldo de 100 (52,6 críticos), Internet local de 100 e Internet dedicado de 200 Mbps para recibir a los 156 pasos a nivel cuando Retiro no está.",
+          impl: "En contingencia llegan ~59 Mbps por el MPLS (lo crítico de las otras tres estaciones) y hasta 103,5 Mbps por el dedicado." },
+        { title: "FortiGate 80F: hub secundario", layer: "Capa 3 · firewall y SD-WAN",
+          text: "Firewall, SD-WAN, VPN y hub secundario de los túneles; separa la zona OT-PaN. Usa como máximo 500 Mbps y soporta unos 900 con seguridad activa.",
+          impl: "Túneles hacia Rosario en 172.17.3.0/24 (MPLS, costo 200) y 172.17.4.0/24 (Internet, costo 1000): en operación normal no se usan." },
+        { title: "Copia de reserva del SCADA", layer: "Continuidad · 8.6.1",
+          text: "Apagada, con la base replicada en forma continua desde Retiro por un túnel sobre MPLS en la cola OT. Se enciende a mano si cae Retiro.",
+          impl: "Central telefónica secundaria y dos puestos de operador para seguir operando desde Rosario." },
+        { title: "Switch capa 3 y acceso PoE", layer: "Capa 2 y 3",
+          text: "Núcleo para IT, voz y video y tres FortiSwitch 148F-FPOE: 100 teléfonos, 22 cámaras y 6 access points (1.094 W de 2.220 W).",
+          impl: "El OT (VLAN 40 y 41) pasa por el FortiGate." },
+        { title: "Agregación OT: 12 pasos a nivel", layer: "OT · fibra monomodo",
+          text: "Switch GLC-G6328P-24 con 12 conversores GLC-MC-006 y dos bandejas GLC-BANFO-SCPC x24, sobre un troncal GLC-ARMSM-48.",
+          impl: "Si se corta la fibra, cada paso a nivel sigue por su 5G." },
+        { title: "Andén, video y energía", layer: "Capa 1 · infraestructura",
+          text: "Gabinete de andén IP65 para las 8 cámaras del andén (a 135–220 m), unido por OM3, y un NVR para 30 cámaras durante 30 días (~19,4 TB).",
+          impl: "UPS online y rack GLC-RACKP-45U-10." }
       ]
     };
-    const campana = this.station({ name: "Estación Campana", short: "Campana", kindLabel: "Estación regional",
-      summary: "Estación regional del ramal. Envía al CCO el video de andenes, la voz de despacho y los datos de señalización y venta de pasajes.",
-      net: "10.20", area: 1, cams: 8, calls: 10, voz: "0,9", data: 10, total: "26,9", link: 35,
-      wan: "VPN MPLS con acceso Metro Ethernet del operador (candidato: Telecom). Respaldo: acceso a Internet de otro operador, con VPN IPSec (candidato: Claro).",
-      endpoints: "8 cámaras de andenes, teléfonos IP para 10 llamadas simultáneas, boletería y puestos de señalización.",
-      cabling: "Cobre Cat 6 UTP para puestos y cámaras, y un rack de pared para los equipos de la sede." });
-    const sanpedro = this.station({ name: "Estación San Pedro", short: "San Pedro", kindLabel: "Estación regional",
-      summary: "Estación regional con el mismo perfil de tráfico que Campana: video, voz de despacho y datos de señalización y venta.",
-      net: "10.30", area: 2, cams: 8, calls: 10, voz: "0,9", data: 10, total: "26,9", link: 35,
-      wan: "VPN MPLS con acceso Metro Ethernet del operador (candidato: Telecom). Respaldo: acceso a Internet de otro operador, con VPN IPSec (candidato: Claro).",
-      endpoints: "8 cámaras de andenes, teléfonos IP para 10 llamadas simultáneas, boletería y puestos de señalización.",
-      cabling: "Cobre Cat 6 UTP para puestos y cámaras, y un rack de pared para los equipos de la sede." });
-    const sannicolas = this.station({ name: "Estación San Nicolás", short: "San Nicolás", kindLabel: "Estación regional",
-      summary: "La estación intermedia de mayor demanda: más cámaras, más llamadas y más datos que Campana y San Pedro.",
-      net: "10.40", area: 3, cams: 10, calls: 15, voz: "1,3", data: 15, total: "36,3", link: 47,
-      wan: "VPN MPLS con acceso Metro Ethernet del operador (candidato: Telecom). Respaldo: acceso a Internet de otro operador, con VPN IPSec (candidato: Claro).",
-      endpoints: "10 cámaras de andenes, teléfonos IP para 15 llamadas simultáneas, boletería y puestos de señalización.",
-      cabling: "Cobre Cat 6 UTP para puestos y cámaras, y un rack de pared para los equipos de la sede." });
-    const rosario = this.station({ name: "Rosario: terminal", short: "Rosario", kindLabel: "Terminal",
-      summary: "Cabecera norte del ramal: terminal de pasajeros y cargas. Los talleres de mantenimiento están en una sede aparte, la próxima parada, con su propio enlace.",
-      net: "10.50", area: 4, cams: 20, calls: 30, voz: "2,6", data: 30, total: "72,6", link: 94,
-      wan: "Es el tramo más largo y de mayor demanda entre las estaciones: se evalúa un enlace dedicado sobre fibra monomodo (por ejemplo, de un mayorista como Silica Networks) como alternativa a MPLS. Respaldo por Internet con VPN IPSec (candidato: Claro).",
-      endpoints: "20 cámaras en andenes, playa de cargas y accesos, teléfonos IP para 30 llamadas simultáneas, boletería y señalización.",
-      cabling: "Cobre Cat 6 UTP en la terminal y fibra monomodo entre edificios." });
     this._stops = [
       dc, cco,
-      this.substation("Retiro", "Campana", "10.20"), campana,
-      this.substation("Campana", "San Pedro", "10.30"), sanpedro,
-      this.substation("San Pedro", "San Nicolás", "10.40"), sannicolas,
-      this.substation("San Nicolás", "Rosario", "10.50"), rosario, talleres
+      this.substation("Retiro", "Campana", "10.60.20.0/24", 37, 6), campana,
+      this.substation("Campana", "San Pedro", "10.60.30.0/24", 46, 8), sanpedro,
+      this.substation("San Pedro", "San Nicolás", "10.60.40.0/24", 40, 11), sannicolas,
+      this.substation("San Nicolás", "Rosario", "10.60.50.0/24", 70, 12), rosario
     ];
     return this._stops;
   }

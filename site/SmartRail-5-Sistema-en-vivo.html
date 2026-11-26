@@ -1,0 +1,883 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Smart Rail · Sistema en vivo</title>
+  <link rel="stylesheet" href="assets/fonts.css">
+  <style>
+    :root {
+      --navy: #14202B; --navy-3: #22313E; --paper: #F4F1EA; --card: #FBFAF6; --soft: #ECE7DA; --line: #D9D3C4;
+      --ink: #14202B; --ink-2: #2C3843; --muted: #4A5661;
+      --amber: #E8A33D; --amber-ink: #8F5400; --amber-soft: #FBEBD0;
+      --teal: #1F7A8C; --teal-soft: #DCEDF0; --green: #2E7D4F; --green-soft: #DFF0E5; --red: #B8442F; --red-soft: #F7E1DB;
+      --c-ot: #B8442F; --c-voz: #D98A16; --c-video: #6B4FA0; --c-datos: #1F7A8C; --c-gest: #5A6671; --c-inet: #2E7D4F;
+      --sans: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+      --display: "Oswald", "Arial Narrow", Arial, sans-serif;
+      --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    html { overflow-x: clip; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.55 var(--sans); }
+    h1, h2, h3 { font-family: var(--display); font-weight: 500; line-height: 1.2; margin: 0; }
+    code { font-family: var(--mono); font-size: 0.86em; background: var(--soft); padding: 1px 5px; border-radius: 4px; white-space: nowrap; }
+    button { font: inherit; }
+    :focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+    .band { background: var(--navy); color: var(--paper); padding: 28px 20px 24px; }
+    .wrap { max-width: 1240px; margin: 0 auto; }
+    .eyebrow { margin: 0 0 8px; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: var(--amber); font-weight: 600; }
+    .band h1 { font-size: clamp(28px, 4vw, 40px); font-weight: 600; color: #fff; }
+    .band p { margin: 8px 0 0; color: #C9D3DC; max-width: 78ch; }
+    .band a { color: var(--amber); }
+    main.wrap { padding: 22px 20px 48px; display: flex; flex-direction: column; gap: 22px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+    .card h2 { font-size: 26px; }
+    .card h3 { font-size: 19px; }
+    .card p { margin: 0; color: var(--ink-2); }
+    .muted { color: var(--muted); font-size: 14px; }
+    .k { font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+    .clock { font-family: var(--display); font-size: 30px; font-variant-numeric: tabular-nums; min-width: 4.2ch; }
+    .seg { display: inline-flex; border: 1.5px solid var(--navy); border-radius: 999px; overflow: hidden; flex-wrap: wrap; }
+    .seg button { border: 0; background: transparent; padding: 5px 13px; font-size: 14px; font-weight: 500; color: var(--navy); cursor: pointer; }
+    .seg button + button { border-left: 1.5px solid var(--navy); }
+    .seg button.active { background: var(--navy); color: #fff; }
+    .btn { border: 1.5px solid var(--navy); background: var(--card); color: var(--navy); border-radius: 999px; padding: 5px 13px; font-size: 14px; font-weight: 500; cursor: pointer; }
+    .btn:hover { background: var(--soft); }
+    .btn.danger { border-color: var(--red); color: var(--red); }
+    .btn.danger.active { background: var(--red); color: #fff; }
+    .btn.ok.active { background: var(--navy); color: #fff; }
+
+    .layout { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr); gap: 18px; align-items: start; }
+    @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
+    .map { background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; position: relative; }
+    .map svg { display: block; width: 100%; height: auto; }
+    .banner { padding: 10px 14px; border-radius: 10px; font-size: 15px; border-left: 4px solid var(--green); background: var(--green-soft); }
+    .banner.warn { border-left-color: var(--amber); background: var(--amber-soft); }
+    .banner.bad { border-left-color: var(--red); background: var(--red-soft); }
+
+    .scen { display: flex; flex-direction: column; gap: 6px; }
+    .scen > button { text-align: left; border: 1.5px solid var(--line); background: #fff; border-radius: 10px; padding: 8px 12px; cursor: pointer; font-size: 14.5px; color: var(--ink); }
+    .scen > button b { font-weight: 600; }
+    .scen > button span { display: block; font-size: 13px; color: var(--muted); }
+    .scen > button.active { border-color: var(--red); background: var(--red-soft); }
+    .scen > button.normal.active { border-color: var(--green); background: var(--green-soft); }
+    .sub { display: flex; flex-wrap: wrap; gap: 6px; margin: -2px 0 4px 12px; }
+    .sub button { padding: 3px 10px; border-radius: 999px; border: 1.5px solid var(--red); background: #fff; color: var(--red); font-size: 13px; cursor: pointer; }
+    .sub button.active { background: var(--red); color: #fff; }
+
+    .log { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 280px; overflow-y: auto; font-size: 14px; }
+    .log li { display: grid; grid-template-columns: 50px 1fr; gap: 8px; padding: 6px 8px; border-radius: 8px; background: #fff; border: 1px solid var(--line); }
+    .log li time { font-family: var(--mono); font-size: 12.5px; color: var(--muted); padding-top: 2px; }
+    .log li.bad { border-color: #E3B3A8; background: var(--red-soft); }
+    .log li.warn { border-color: #EDCD98; background: var(--amber-soft); }
+    .log li.ok { border-color: #A9D3B7; background: var(--green-soft); }
+
+    .links { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+    .links th, .links td { padding: 7px 8px; border-top: 1px solid var(--line); text-align: left; vertical-align: middle; }
+    .links th { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); border-top: 0; }
+    .links td:first-child { font-weight: 600; white-space: nowrap; }
+    .meter { position: relative; height: 12px; border-radius: 999px; background: var(--soft); overflow: hidden; min-width: 70px; }
+    .meter > span { position: absolute; inset: 0 auto 0 0; border-radius: 999px; transition: width .25s linear, background .3s; }
+    .meter > i { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--navy); opacity: .55; }
+    .mv { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+    .mv b { color: var(--ink); font-weight: 600; }
+    .cell { display: flex; flex-direction: column; gap: 3px; }
+    .table-wrap { overflow-x: auto; }
+
+    .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13.5px; color: var(--ink-2); }
+    .legend i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+    .legend s { display: inline-block; width: 22px; height: 0; border-top: 3px solid; margin-right: 6px; vertical-align: 3px; text-decoration: none; }
+
+    .qos { display: flex; flex-direction: column; gap: 8px; }
+    .qrow { display: grid; grid-template-columns: 150px 1fr 92px; gap: 10px; align-items: center; font-size: 14px; }
+    .qrow .meter { height: 14px; }
+    .qrow .tag { font-size: 12px; color: var(--muted); }
+    .qrow.cut { opacity: .45; }
+    .qrow.cut .tag { color: var(--red); font-weight: 600; }
+
+    .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+    .fact { background: var(--card); padding: 12px 16px; }
+    .fact .v { font-family: var(--display); font-size: 24px; font-variant-numeric: tabular-nums; }
+    .fact .d { font-size: 13.5px; color: var(--muted); }
+
+    .pan-svg { background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+    .pan-svg svg { display: block; width: 100%; height: auto; }
+    .status { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 8px; }
+    .status div { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; font-size: 14px; }
+    .status b { display: block; font-family: var(--display); font-weight: 500; font-size: 19px; }
+    .tip { position: absolute; pointer-events: none; background: var(--navy); color: #fff; font-size: 13px; line-height: 1.4; padding: 7px 10px; border-radius: 8px; max-width: 260px; display: none; z-index: 3; }
+    .note { padding: 12px 16px; border-radius: 12px; background: var(--teal-soft); border-left: 4px solid var(--teal); color: var(--ink-2); font-size: 14.5px; }
+    @media (prefers-reduced-motion: reduce) { .meter > span { transition: none; } }
+  </style>
+</head>
+<body>
+  <header class="band">
+    <div class="wrap">
+      <p class="eyebrow">Simulación 5 · Versión condensada</p>
+      <h1>El sistema funcionando, de punta a punta</h1>
+      <p>Retiro–Rosario con los trenes en marcha, los 193 pasos a nivel bajando barreras, el tráfico de cada sede viajando por el MPLS y el respaldo, y las cuatro fallas de la sección 8.6. Los números de enlaces son los de la sección 6.1. <a href="index.html" target="_top">Volver al portal</a></p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="card">
+      <div class="toolbar">
+        <div><div class="k">Hora simulada</div><div class="clock" id="clock">19:40</div></div>
+        <div>
+          <div class="k">Velocidad</div>
+          <div class="seg" id="speed">
+            <button data-v="0">Pausa</button><button data-v="60">×60</button><button data-v="300" class="active">×300</button><button data-v="1200">×1200</button>
+          </div>
+        </div>
+        <div>
+          <div class="k">Ir a</div>
+          <div class="seg" id="jump">
+            <button data-t="19.75">19:45 · sale de Retiro</button><button data-t="4.7">04:42 · sale de Rosario</button><button data-t="9">09:00 · día</button>
+          </div>
+        </div>
+        <div>
+          <div class="k">Ver tráfico</div>
+          <div class="seg" id="svc">
+            <button data-s="all" class="active">Todo</button><button data-s="ot">OT</button><button data-s="voz">Voz</button><button data-s="video">Video</button><button data-s="datos">Datos IT</button><button data-s="gest">Gestión</button>
+          </div>
+        </div>
+      </div>
+      <div class="banner" id="banner">Operación normal: cada sede usa su MPLS hacia el CCO de Retiro y el respaldo por Internet solo mantiene los túneles armados.</div>
+    </section>
+
+    <div class="layout">
+      <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
+        <div class="map" id="mapBox">
+          <svg id="map" viewBox="-20 -10 1040 880" role="img" aria-label="Mapa esquemático del ramal Retiro–Rosario con sedes, pasos a nivel, trenes y enlaces WAN"></svg>
+          <div class="tip" id="tip"></div>
+        </div>
+        <div class="legend">
+          <span><s style="border-color:#14202B"></s>MPLS (principal)</span>
+          <span><s style="border-color:#E8A33D;border-top-style:dashed"></s>Respaldo VPN IPsec por Internet</span>
+          <span><s style="border-color:#2E7D4F;border-top-style:dotted"></s>Internet dedicado de pasos a nivel</span>
+          <span><i style="background:#1F7A8C"></i>Paso a nivel por fibra (A1, 37)</span>
+          <span><i style="background:#E8A33D"></i>Paso a nivel con router propio (A4, 156)</span>
+          <span><i style="background:#B8442F"></i>Barreras bajas</span>
+          <span><i style="background:#9AA3AB"></i>Sin visibilidad desde el CCO</span>
+        </div>
+        <div class="legend">
+          <span><i style="background:var(--c-ot)"></i>OT / SCADA</span>
+          <span><i style="background:var(--c-voz)"></i>Voz</span>
+          <span><i style="background:var(--c-video)"></i>Video en vivo</span>
+          <span><i style="background:#9B7FD0;outline:2px solid var(--c-video)"></i>Clip de evento</span>
+          <span><i style="background:var(--c-datos)"></i>Datos IT</span>
+          <span><i style="background:var(--c-gest)"></i>Gestión</span>
+        </div>
+      </div>
+
+      <aside style="display:flex;flex-direction:column;gap:14px;min-width:0">
+        <section class="card">
+          <h3>Escenarios de falla (sección 8.6)</h3>
+          <div class="scen" id="scen">
+            <button data-s="normal" class="normal active"><b>Operación normal</b><span>Todo por MPLS; respaldo casi vacío.</span></button>
+            <button data-s="mpls"><b>1 · Se corta el MPLS de una sede</b><span>SD-WAN pasa al túnel IPsec; viaja solo lo crítico. Elegí la sede:</span></button>
+            <div class="sub" id="mplsSub"><button data-k="retiro">Retiro</button><button data-k="campana" class="active">Campana</button><button data-k="sanpedro">San Pedro</button><button data-k="sannicolas">San Nicolás</button><button data-k="rosario">Rosario</button></div>
+            <button data-s="fg"><b>2 · Falla un FortiGate de Retiro</b><span>El clúster pasa al par en 1 o 2 segundos.</span></button>
+            <button data-s="vpn"><b>3 · Cae el Internet dedicado del CCO</b><span>Los 156 pasos a nivel A4 cambian de destino a Rosario.</span></button>
+            <button data-s="dc"><b>4 · Cae el data center de Retiro</b><span>Rosario pasa a ser el centro de la estrella.</span></button>
+          </div>
+          <button class="btn" id="evtBtn">Provocar un evento en un paso a nivel</button>
+        </section>
+        <section class="card">
+          <h3>Qué está pasando</h3>
+          <ul class="log" id="log"></ul>
+        </section>
+      </aside>
+    </div>
+
+    <section class="card">
+      <h2>Los accesos de cada sede, ahora</h2>
+      <p>Barra: uso simulado en este momento. Raya: valor dimensionado con el 30 % de margen (sección 6.1). A la derecha, lo contratado. El Internet local nunca carga tráfico de la WAN, por eso no cambia con las fallas.</p>
+      <div class="table-wrap"><table class="links" id="links"></table></div>
+    </section>
+
+    <section class="card">
+      <div class="toolbar" style="justify-content:space-between">
+        <h2>QoS en la salida WAN</h2>
+        <div class="seg" id="qosSede"></div>
+      </div>
+      <p id="qosTxt"></p>
+      <div class="qos" id="qos"></div>
+    </section>
+
+    <section class="card">
+      <h2>Un paso a nivel de cerca</h2>
+      <p>La barrera la maneja siempre el controlador SIL local. El gabinete de borde solo lee su estado y lo manda al SCADA del CCO. Probá cortar la red: el cruce sigue protegido y los datos esperan en el gabinete.</p>
+      <div class="toolbar">
+        <div>
+          <div class="k">Acceso</div>
+          <div class="seg" id="panAcc"><button data-a="A1" class="active">A1 · fibra a la estación</button><button data-a="A4">A4 · router propio</button></div>
+        </div>
+        <button class="btn danger" id="panCar">Vehículo detenido en el cruce</button>
+        <button class="btn danger" id="panFiber">Cortar la fibra del paso a nivel</button>
+        <button class="btn danger" id="panNet">Sin red (todo caído)</button>
+      </div>
+      <div class="pan-svg"><svg id="pan" viewBox="0 0 1000 400" role="img" aria-label="Animación de un paso a nivel con sensores, barreras y gabinete de borde"></svg></div>
+      <div class="status" id="panStatus"></div>
+    </section>
+
+    <p class="note">Supuestos de la simulación: el mapa es esquemático; las sedes y los km por vía (Campana 75, San Pedro 165, San Nicolás 239, Rosario 303) salen de la simulación a escala. Los horarios del tren de pasajeros son los reales del diagnóstico (Retiro 19:55 – Rosario 3:29; regreso 4:48 – 12:22); los dos trenes de carga son ilustrativos. La ubicación de cada paso a nivel lejano es aproximada (el relevamiento real está en el Anexo A). El uso de cada enlace oscila alrededor del tráfico calculado sin margen; la detección de una caída se muestra ralentizada para que se pueda seguir.</p>
+  </main>
+
+<script>
+(() => {
+  "use strict";
+  const NS = "http://www.w3.org/2000/svg";
+  const $ = (s) => document.querySelector(s);
+  const el = (tag, attrs, parent) => {
+    const n = document.createElementNS(NS, tag);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(n);
+    return n;
+  };
+  const fmt = (n) => n.toFixed(1).replace(".", ",");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- geometría del ramal (misma proyección que la simulación 3) ---------- */
+  const TRACK = [[927.7,801.1],[836.9,738.6],[748.0,663.4],[711.3,611.8],[685.6,583.1],[623.9,559.4],[508.4,456.0],[450.6,397.6],[323.3,312.2],[244.0,243.7],[202.2,199.0],[137.4,165.9],[83.3,90.7],[80.4,64.6]];
+  const ST_IDX = [0, 3, 7, 9, 13], ST_KM = [0, 75, 165, 239, 303];
+  const cum = [0];
+  for (let i = 1; i < TRACK.length; i++) cum.push(cum[i - 1] + Math.hypot(TRACK[i][0] - TRACK[i - 1][0], TRACK[i][1] - TRACK[i - 1][1]));
+  function atKm(km) {
+    km = Math.max(0, Math.min(303, km));
+    let j = 0; while (j < 3 && km > ST_KM[j + 1]) j++;
+    const u = (km - ST_KM[j]) / (ST_KM[j + 1] - ST_KM[j]);
+    const s = cum[ST_IDX[j]] + u * (cum[ST_IDX[j + 1]] - cum[ST_IDX[j]]);
+    let i = 0; while (i < TRACK.length - 2 && cum[i + 1] < s) i++;
+    const a = TRACK[i], b = TRACK[i + 1], v = (s - cum[i]) / (cum[i + 1] - cum[i]);
+    return { x: a[0] + (b[0] - a[0]) * v, y: a[1] + (b[1] - a[1]) * v, ang: Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI };
+  }
+
+  /* ---------- datos de la versión condensada ---------- */
+  // Tráfico propio de la estación sin margen (tabla 6) + pasos a nivel cercanos (6.1).
+  const SEDES = [
+    { k: "retiro", n: "Retiro (CCO)", km: 0, S: 10, pan: 0, it: 0, voz: 0, video: 0, ot: 0, gest: 0, cap: { mpls: 200, bak: 200, inet: 200, ded: 200 }, inet: 136.5, bakTxt: "Internet de otro proveedor" },
+    { k: "campana", n: "Campana", km: 75, S: 20, pan: 6, it: 6, voz: 0.7, video: 8, ot: 5, gest: 2, cap: { mpls: 50, bak: 20, inet: 20 }, inet: 19.5, bakTxt: "cablemódem 20 Mbps" },
+    { k: "sanpedro", n: "San Pedro", km: 165, S: 30, pan: 8, it: 4.8, voz: 0.5, video: 8, ot: 5, gest: 2, cap: { mpls: 50, bak: 20, inet: 20 }, inet: 15.6, bakTxt: "radioenlace a Baradero + 4G/5G" },
+    { k: "sannicolas", n: "San Nicolás", km: 239, S: 40, pan: 11, it: 8, voz: 0.9, video: 12, ot: 6, gest: 2, cap: { mpls: 50, bak: 30, inet: 30 }, inet: 27.3, bakTxt: "cablemódem 30 Mbps" },
+    { k: "rosario", n: "Rosario", km: 303, S: 50, pan: 12, it: 24, voz: 2.2, video: 20, ot: 10, gest: 3, cap: { mpls: 100, bak: 100, inet: 100, ded: 200 }, inet: 78.0, bakTxt: "Internet de otro proveedor" }
+  ];
+  const BY = {}; SEDES.forEach((s) => { BY[s.k] = s; s.p = atKm(s.km); });
+  const REG = SEDES.slice(1);
+  const PAN_FAR_MBPS = 103.5;
+  // +30 %: tráfico normal (con un clip de paso a nivel a 4 Mbps) y crítico (sin video).
+  const normalOf = (s) => (s.it + s.voz + s.video + s.ot + s.gest + 4 + 0.1 * s.pan) * 1.3;
+  const critOf = (s) => (s.it + s.voz + s.ot + s.gest + 0.1 * s.pan) * 1.3;
+  const COL = { ot: "#B8442F", voz: "#D98A16", video: "#6B4FA0", clip: "#9B7FD0", datos: "#1F7A8C", gest: "#5A6671" };
+
+  /* ---------- pasos a nivel: 37 cercanos (A1) y 156 lejanos (A4) ---------- */
+  const PANS = [];
+  let rnd = 7; const rand = () => (rnd = (rnd * 16807) % 2147483647) / 2147483647;
+  REG.forEach((s) => {
+    for (let i = 0; i < s.pan; i++) {
+      const side = s.k === "rosario" ? -1 : (i % 2 ? 1 : -1);
+      const d = 0.5 + (4.4 * (Math.floor(i / (s.k === "rosario" ? 1 : 2)) + 0.5)) / (s.k === "rosario" ? s.pan : Math.ceil(s.pan / 2));
+      PANS.push({ km: s.km + side * d, acc: "A1", sede: s.k, net: "10.60." + s.S + "." + (i * 16) + "/28" });
+    }
+  });
+  // Lejanos: tramos sin viaducto (desde el km ~28) y fuera de los 5 km de cada estación.
+  const farZones = [[28, 70], [80, 160], [170, 234], [244, 298]];
+  const farLen = farZones.reduce((a, z) => a + z[1] - z[0], 0);
+  for (let i = 0; i < 156; i++) {
+    let x = ((i + 0.5) / 156) * farLen + (rand() - 0.5) * 1.2, zi = 0;
+    while (x > farZones[zi][1] - farZones[zi][0] && zi < farZones.length - 1) { x -= farZones[zi][1] - farZones[zi][0]; zi++; }
+    const off = 128 * 256 + i * 16;
+    PANS.push({ km: farZones[zi][0] + Math.max(0, x), acc: "A4", sede: null, net: "10.60." + Math.floor(off / 256) + "." + (off % 256) + "/28" });
+  }
+  PANS.sort((a, b) => a.km - b.km);
+  PANS.forEach((p, i) => { p.id = i + 1; p.p = atKm(p.km); p.down = false; });
+
+  /* ---------- trenes ---------- */
+  const TRAINS = [
+    { name: "Pasajeros 19:55", dep: 19 + 55 / 60, arr: 27 + 29 / 60, dir: 1, kind: "pax" },
+    { name: "Pasajeros 4:48", dep: 4 + 48 / 60, arr: 12 + 22 / 60, dir: -1, kind: "pax" },
+    { name: "Carga (ilustrativo)", dep: 7, arr: 15.5, dir: 1, kind: "cargo" },
+    { name: "Carga (ilustrativo)", dep: 13, arr: 21.5, dir: -1, kind: "cargo" }
+  ];
+  function trainKm(tr, h) {
+    let x = h; if (x < tr.dep) x += 24;
+    if (x > tr.arr) return null;
+    const u = (x - tr.dep) / (tr.arr - tr.dep);
+    return tr.dir > 0 ? u * 303 : 303 - u * 303;
+  }
+
+  /* ---------- estado ---------- */
+  const st = {
+    h: 19 + 40 / 60, speed: 300, svc: "all",
+    scen: "normal", mplsSede: "campana", t0: 0,       // t0: segundo real en que empezó la falla
+    evt: null                                         // { pan, t } evento de paso a nivel
+  };
+  let now = 0;
+  const DETECT = 3; // segundos reales que tarda SD-WAN en confirmar (ralentizado)
+
+  /* ---------- dibujo del mapa ---------- */
+  const map = $("#map");
+  const M = { x: 690, y: 190 }, I = { x: 300, y: 690 };
+  const gLinks = el("g", {}, map), gTrack = el("g", {}, map), gPans = el("g", {}, map), gPk = el("g", {}, map), gTrains = el("g", {}, map), gNodes = el("g", {}, map);
+  // río Paraná, solo de referencia
+  el("path", { d: "M1000 770 C 900 730, 820 660, 790 610 S 690 545, 600 480 S 470 370, 380 300 S 240 210, 160 140 S 110 60, 100 0", fill: "none", stroke: "#D6E8EE", "stroke-width": 16, "stroke-linecap": "round", opacity: .8 }, gTrack);
+  el("text", { x: 640, y: 470, "font-size": 15, fill: "#8FB4C1", transform: "rotate(-36 640 470)", "font-style": "italic" }, gTrack).textContent = "río Paraná";
+  const trackD = "M" + TRACK.map((p) => p.join(" ")).join(" L");
+  el("path", { d: trackD, fill: "none", stroke: "#C9C2B0", "stroke-width": 9, "stroke-linecap": "round", "stroke-linejoin": "round" }, gTrack);
+  el("path", { d: trackD, fill: "none", stroke: "#6E6656", "stroke-width": 2.5, "stroke-dasharray": "2 5" }, gTrack);
+  // nubes
+  function cloud(c, label, sub, fill, stroke) {
+    const g = el("g", {}, gNodes);
+    el("rect", { x: c.x - 92, y: c.y - 30, width: 184, height: 60, rx: 30, fill: fill, stroke: stroke, "stroke-width": 2 }, g);
+    el("text", { x: c.x, y: c.y - 3, "text-anchor": "middle", "font-size": 17, "font-weight": 600, fill: "#14202B" }, g).textContent = label;
+    el("text", { x: c.x, y: c.y + 16, "text-anchor": "middle", "font-size": 12.5, fill: "#4A5661" }, g).textContent = sub;
+    return g;
+  }
+  // enlaces
+  const L = {};
+  SEDES.forEach((s, i) => {
+    const off = (i - 2) * 3;
+    L[s.k] = {
+      mpls: el("line", { x1: s.p.x, y1: s.p.y, x2: M.x + off * 4, y2: M.y + 26, stroke: "#14202B", "stroke-width": 3, opacity: .75 }, gLinks),
+      bak: el("line", { x1: s.p.x, y1: s.p.y, x2: I.x + off * 4, y2: I.y - 26, stroke: "#E8A33D", "stroke-width": 2.5, "stroke-dasharray": "8 6", opacity: .8 }, gLinks)
+    };
+  });
+  const dedR = el("line", { x1: I.x + 80, y1: I.y + 10, x2: BY.retiro.p.x - 6, y2: BY.retiro.p.y + 8, stroke: "#2E7D4F", "stroke-width": 3, "stroke-dasharray": "2 5", "stroke-linecap": "round" }, gLinks);
+  const dedRo = el("path", { d: "M" + (I.x - 90) + " " + I.y + " C 40 600, 10 300, " + (BY.rosario.p.x - 10) + " " + (BY.rosario.p.y + 8), fill: "none", stroke: "#2E7D4F", "stroke-width": 3, "stroke-dasharray": "2 5", "stroke-linecap": "round" }, gLinks);
+  cloud(M, "Red MPLS", "operador A · eBGP", "#E7ECF0", "#14202B");
+  cloud(I, "Internet", "otro proveedor · VPN IPsec", "#FBEBD0", "#E8A33D");
+  el("text", { x: 520, y: 835, "font-size": 12.5, fill: "#2E7D4F", "text-anchor": "middle" }, gNodes).textContent = "Internet dedicado del CCO · 200 Mbps";
+  el("text", { x: 18, y: 450, "font-size": 12.5, fill: "#2E7D4F", transform: "rotate(-90 18 450)", "text-anchor": "middle" }, gNodes).textContent = "Internet dedicado de Rosario · 200 Mbps";
+
+  // pasos a nivel
+  PANS.forEach((p) => {
+    const nx = Math.cos((p.p.ang + 90) * Math.PI / 180), ny = Math.sin((p.p.ang + 90) * Math.PI / 180);
+    p.dot = el("circle", { cx: p.p.x + nx * 7, cy: p.p.y + ny * 7, r: p.acc === "A1" ? 3.4 : 2.6, fill: p.acc === "A1" ? "#1F7A8C" : "#E8A33D", stroke: "#fff", "stroke-width": .8, style: "cursor:pointer" }, gPans);
+    p.dot.addEventListener("mouseenter", (e) => showTip(e, panTip(p)));
+    p.dot.addEventListener("mouseleave", hideTip);
+    p.dot.addEventListener("click", () => triggerEvent(p));
+  });
+  // sedes
+  const nodeRing = {};
+  SEDES.forEach((s) => {
+    const g = el("g", { style: "cursor:pointer" }, gNodes);
+    const big = s.k === "retiro" || s.k === "rosario";
+    nodeRing[s.k] = el("circle", { cx: s.p.x, cy: s.p.y, r: big ? 17 : 13, fill: "#fff", stroke: "#2E7D4F", "stroke-width": 4 }, g);
+    el("circle", { cx: s.p.x, cy: s.p.y, r: big ? 8 : 6, fill: "#14202B" }, g);
+    const left = s.k === "rosario" || s.k === "sannicolas";
+    const tx = s.k === "rosario" ? s.p.x + 26 : s.k === "retiro" ? s.p.x - 24 : s.p.x + (left ? -20 : 20);
+    const anchor = s.k === "retiro" || left && s.k !== "rosario" ? "end" : "start";
+    const ty = s.k === "retiro" ? s.p.y + 40 : s.p.y + 5;
+    el("text", { x: tx, y: ty, "text-anchor": anchor, "font-size": 22, "font-weight": 600, fill: "#14202B", "font-family": "Oswald, Arial Narrow, sans-serif" }, g).textContent = s.n;
+    el("text", { x: tx, y: ty + 20, "text-anchor": anchor, "font-size": 14, fill: "#4A5661" }, g).textContent = "km " + s.km + " · 10." + s.S + ".0.0/16";
+    g.addEventListener("click", () => { qosSede = s.k; buildQosTabs(); });
+    g.addEventListener("mouseenter", (e) => showTip(e, sedeTip(s)));
+    g.addEventListener("mouseleave", hideTip);
+  });
+  const fgLabel = el("text", { x: BY.retiro.p.x - 24, y: BY.retiro.p.y - 26, "text-anchor": "end", "font-size": 14, fill: "#2E7D4F", "font-weight": 600 }, gNodes);
+  const scadaLabel = el("text", { x: BY.rosario.p.x + 26, y: BY.rosario.p.y + 44, "font-size": 14, fill: "#4A5661" }, gNodes);
+  // trenes
+  TRAINS.forEach((tr) => {
+    tr.g = el("g", { display: "none" }, gTrains);
+    const cargo = tr.kind === "cargo";
+    tr.body = el("rect", { x: -16, y: -6, width: 32, height: 12, rx: 4, fill: cargo ? "#6E6656" : "#14202B", stroke: cargo ? "#fff" : "#E8A33D", "stroke-width": 2 }, tr.g);
+    el("circle", { cx: 0, cy: 0, r: 2.5, fill: cargo ? "#E8A33D" : "#fff" }, tr.g);
+    tr.label = el("text", { "font-size": 14, "font-weight": 600, fill: cargo ? "#6E6656" : "#14202B", "text-anchor": "middle" }, gTrains);
+  });
+
+  /* ---------- tooltip ---------- */
+  const tip = $("#tip"), mapBox = $("#mapBox");
+  function showTip(e, html) {
+    tip.innerHTML = html; tip.style.display = "block";
+    const r = mapBox.getBoundingClientRect();
+    tip.style.left = Math.min(r.width - 270, e.clientX - r.left + 12) + "px";
+    tip.style.top = (e.clientY - r.top + 12) + "px";
+  }
+  function hideTip() { tip.style.display = "none"; }
+  function panTip(p) {
+    return "<b>Paso a nivel " + p.id + "</b> · km " + p.km.toFixed(1).replace(".", ",") + "<br>" +
+      (p.acc === "A1" ? "A1: fibra monomodo a " + BY[p.sede].n + ", sube por su MPLS; 5G de respaldo" : "A4: Internet propio (fijo o 5G) con VPN IPsec directa al CCO") +
+      "<br>Subred <code style='background:#22313E;color:#fff'>" + p.net + "</code><br><i>Tocá para provocar un evento</i>";
+  }
+  function sedeTip(s) {
+    return "<b>" + s.n + "</b><br>MPLS " + s.cap.mpls + " Mbps · respaldo " + s.cap.bak + " Mbps (" + s.bakTxt + ") · Internet local " + s.cap.inet + " Mbps" + (s.cap.ded ? " · dedicado de pasos a nivel " + s.cap.ded + " Mbps" : "") + (s.pan ? "<br>" + s.pan + " pasos a nivel por fibra" : "") + "<br><i>Tocá para ver su QoS</i>";
+  }
+
+  /* ---------- reglas de ruteo según el escenario ---------- */
+  const phase = () => now - st.t0;
+  const detecting = () => st.scen !== "normal" && st.scen !== "fg" && phase() < DETECT;
+  function hub() { return st.scen === "dc" ? "rosario" : "retiro"; }
+  // ¿Por dónde sale el tráfico WAN de la sede s? "mpls" | "bak" | "down" | "local"
+  function routeOf(k) {
+    if (k === hub()) return "local";
+    if (st.scen === "dc" && k === "retiro") return "down";
+    if (st.scen === "mpls" && (st.mplsSede === k || st.mplsSede === "retiro")) return detecting() ? "down" : "bak";
+    if (st.scen === "dc" && detecting()) return "down";
+    return "mpls";
+  }
+  function panDest() {
+    if (st.scen === "vpn" || st.scen === "dc") return detecting() ? null : "rosario";
+    return "retiro";
+  }
+  function liveVideo() { return st.scen !== "dc"; } // sin Retiro no hay videowall: viaja solo lo crítico
+
+  /* ---------- cargas de cada acceso ---------- */
+  function loads() {
+    const out = {};
+    SEDES.forEach((s) => { out[s.k] = { mpls: 0, bak: 0, inet: s.inet / 1.3, ded: 0 }; });
+    if (st.scen === "dc") out.retiro.inet = 0;
+    REG.forEach((s) => {
+      const r = routeOf(s.k);
+      if (r === "local" || r === "down") return;
+      const v = (st.scen === "dc" ? critOf(s) : r === "bak" ? critOf(s) : normalOf(s)) / 1.3;
+      const H = hub();
+      out[s.k][r] += v;
+      out[H][r === "bak" ? "bak" : "mpls"] += v;
+    });
+    const pd = panDest();
+    if (pd) out[pd].ded += PAN_FAR_MBPS / 1.3;
+    return out;
+  }
+
+  /* ---------- paquetes ---------- */
+  const packets = [];
+  function sendPacket(path, color, opts) {
+    if (packets.length > 260) return;
+    const o = opts || {};
+    const segs = []; let len = 0;
+    for (let i = 0; i < path.length - 1; i++) { const d = Math.hypot(path[i + 1].x - path[i].x, path[i + 1].y - path[i].y); segs.push(d); len += d; }
+    const c = el("circle", { r: o.r || 4, fill: color, stroke: o.ring || "#fff", "stroke-width": o.ring ? 2 : 1.2 }, gPk);
+    packets.push({ path, segs, len, s: 0, v: o.v || 230, c, svc: o.svc });
+  }
+  function pathFrom(k, viaR) {
+    const s = BY[k], H = BY[hub()];
+    return viaR === "bak" ? [s.p, I, H.p] : [s.p, M, H.p];
+  }
+  function svcOn(svc) { return st.svc === "all" || st.svc === svc || (st.svc === "video" && svc === "clip"); }
+
+  /* ---------- evento en un paso a nivel ---------- */
+  const logEl = $("#log");
+  function hhmm(h) { h = ((h % 24) + 24) % 24; const m = Math.floor((h % 1) * 60); return String(Math.floor(h)).padStart(2, "0") + ":" + String(m).padStart(2, "0"); }
+  function log(cls, txt) {
+    const li = document.createElement("li"); li.className = cls;
+    li.innerHTML = "<time>" + hhmm(st.h) + "</time><span>" + txt + "</span>";
+    logEl.prepend(li);
+    while (logEl.children.length > 30) logEl.lastChild.remove();
+  }
+  function triggerEvent(p) {
+    if (!p) { const cands = PANS.filter((x) => !x.down); p = cands[Math.floor(rand() * cands.length)]; }
+    st.evt = { pan: p, t: now };
+    const dest = p.acc === "A1" ? (routeOf(p.sede) === "down" ? null : BY[hub()].n) : (panDest() ? BY[panDest()].n : null);
+    log("warn", "Paso a nivel " + p.id + " (km " + Math.round(p.km) + "): la cámara detecta un vehículo detenido. " +
+      (dest ? "El gabinete manda la alarma al SCADA y un clip de 4 Mbps (AF41) al VMS de " + dest + (p.acc === "A1" ? ", por la fibra hasta " + BY[p.sede].n + " y su " + (routeOf(p.sede) === "bak" ? "respaldo IPsec" : "MPLS") : ", por su VPN IPsec") + ". El CCO avisa al maquinista por radio." : "No hay camino al CCO en este momento: el gabinete guarda el clip y lo manda cuando vuelve el enlace."));
+  }
+
+  /* ---------- escenarios ---------- */
+  const SCEN_TXT = {
+    normal: ["ok", "Operación normal: cada sede usa su MPLS hacia el CCO de Retiro y el respaldo por Internet solo mantiene los túneles armados."],
+  };
+  function setScen(s) {
+    st.scen = s; st.t0 = now;
+    document.querySelectorAll("#scen > button").forEach((b) => b.classList.toggle("active", b.dataset.s === s));
+    const nm = BY[st.mplsSede].n;
+    if (s === "normal") log("ok", "Todo vuelve a la normalidad: los túneles sobre MPLS recuperan costo OSPF 10 y el video en vivo vuelve al CCO.");
+    if (s === "mpls") log("bad", "Se corta el MPLS de " + nm + ". Los paquetes que estaban en viaje se pierden y SD-WAN empieza a medir la falla (BFD, latencia, pérdida).");
+    if (s === "fg") log("bad", "Falla el FortiGate activo del clúster de Retiro.");
+    if (s === "vpn") log("bad", "Cae el Internet dedicado del CCO: los 156 pasos a nivel A4 pierden su túnel hacia Retiro.");
+    if (s === "dc") log("bad", "Cae el data center de Retiro completo. Las sedes dejan de recibir respuesta del hub principal.");
+    st.pend = s; // mensajes de la segunda fase
+    st.scada = false;
+  }
+  function phaseMsgs() {
+    if (!st.pend) return;
+    const s = st.pend, nm = BY[st.mplsSede].n;
+    if (s === "fg" && phase() > 1.5) {
+      log("ok", "El FortiGate en espera toma el control en 1 o 2 segundos con la misma IP y el mismo acceso MPLS. No se pierde nada."); st.pend = null;
+    }
+    if (phase() < DETECT) return;
+    if (s === "mpls") {
+      log("warn", st.mplsSede === "retiro"
+        ? "SD-WAN confirma la caída: las cuatro estaciones pasan a sus túneles IPsec por Internet hacia Retiro (OSPF costo 10 → 100). El respaldo de Retiro recibe lo crítico, unos 111,5 Mbps con margen sobre 200."
+        : "SD-WAN confirma la caída y " + nm + " pasa al túnel IPsec por " + BY[st.mplsSede].bakTxt + " (OSPF costo 10 → 100). Viajan OT, voz, datos IT, gestión y clips de evento: " + fmt(critOf(BY[st.mplsSede])) + " Mbps sobre " + BY[st.mplsSede].cap.bak + ". El video en vivo se corta y sigue grabando en el NVR.");
+      if (st.mplsSede !== "retiro") log("ok", "Los pasos a nivel de " + nm + " siguen por la fibra hasta la estación y suben por el respaldo; si se cortara la fibra, cada uno tiene su 5G.");
+    }
+    if (s === "vpn") log("ok", "Cada router A4 usa su segundo destino de VPN: el FortiGate de Rosario por su Internet dedicado (103,5 Mbps con margen sobre 200). Vuelve la visibilidad de los 156.");
+    if (s === "dc") log("warn", "OSPF converge solo hacia Rosario (túneles de costo 200 por MPLS y 1000 por Internet). Por el MPLS de Rosario llegan unos 59 Mbps: lo crítico de las otras tres estaciones, sin video en vivo.");
+    st.pend = s === "dc" ? "scada" : null;
+    st.scadaAt = (st.h + 0.33) % 24;
+  }
+
+  /* ---------- tabla de accesos ---------- */
+  const linksT = $("#links");
+  linksT.innerHTML = "<tr><th>Sede</th><th>1 · MPLS</th><th>2 · Respaldo IPsec</th><th>3 · Internet local</th><th>4 · Dedicado pasos a nivel</th></tr>" +
+    SEDES.map((s) => "<tr><td>" + s.n + "</td>" + ["mpls", "bak", "inet", "ded"].map((a) => s.cap[a] ? "<td><div class='cell'><div class='meter'><span id='m-" + s.k + "-" + a + "'></span><i id='t-" + s.k + "-" + a + "'></i></div><div class='mv' id='v-" + s.k + "-" + a + "'></div></div></td>" : "<td class='mv'>—</td>").join("") + "</tr>").join("");
+  function dimOf(s, a) {
+    if (a === "inet") return s.inet;
+    if (a === "ded") return PAN_FAR_MBPS;
+    if (s.k === "retiro") return a === "mpls" ? 194.7 : 111.5;
+    return a === "mpls" ? normalOf(s) : critOf(s);
+  }
+  SEDES.forEach((s) => ["mpls", "bak", "inet", "ded"].forEach((a) => {
+    if (!s.cap[a]) return;
+    $("#t-" + s.k + "-" + a).style.left = Math.min(99, dimOf(s, a) / s.cap[a] * 100) + "%";
+  }));
+  function drawLinks(ld, t) {
+    SEDES.forEach((s, i) => ["mpls", "bak", "inet", "ded"].forEach((a, j) => {
+      if (!s.cap[a]) return;
+      const base = ld[s.k][a];
+      const f = base > 0 ? 0.88 + 0.1 * Math.sin(t * 0.9 + i * 1.7 + j) + 0.05 * Math.sin(t * 2.3 + i) : 0;
+      const keep = a === "bak" && base === 0 && !(st.scen === "dc" && s.k === "retiro") ? 0.05 : 0; // keepalives de los túneles
+      const v = base * f + keep;
+      const bar = $("#m-" + s.k + "-" + a);
+      bar.style.width = Math.min(100, v / s.cap[a] * 100) + "%";
+      bar.style.background = a === "bak" && base > 0 ? "#E8A33D" : a === "ded" ? "#2E7D4F" : a === "inet" ? "#8FB79D" : "#14202B";
+      const dead = (a === "mpls" && routeOf(s.k) === "down") || (st.scen === "dc" && s.k === "retiro") || (st.scen === "vpn" && a === "ded" && s.k === "retiro") || (st.scen === "mpls" && a === "mpls" && st.mplsSede === s.k);
+      $("#v-" + s.k + "-" + a).innerHTML = dead ? "<b style='color:#B8442F'>caído</b> · " + s.cap[a] + " Mbps" : "<b>" + fmt(v) + "</b> de " + s.cap[a] + " Mbps";
+    }));
+  }
+
+  /* ---------- QoS ---------- */
+  let qosSede = "campana";
+  function buildQosTabs() {
+    $("#qosSede").innerHTML = REG.map((s) => "<button data-k='" + s.k + "' class='" + (s.k === qosSede ? "active" : "") + "'>" + s.n + "</button>").join("");
+  }
+  buildQosTabs();
+  $("#qosSede").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { qosSede = b.dataset.k; buildQosTabs(); } });
+  function drawQos(t) {
+    const s = BY[qosSede], r = routeOf(s.k);
+    const cap = r === "bak" ? s.cap.bak : s.cap.mpls;
+    const rows = [
+      ["OT (VLAN 40/41) · CS5", "Estricta 1 · tope 20 %", s.ot + 0.1 * s.pan, "#B8442F", false],
+      ["Voz (VLAN 20) · EF", "Estricta 2 · tope 10 %", s.voz, "#D98A16", false],
+      ["Video en vivo · AF42", "Ponderada 35 %", s.video, "#6B4FA0", r === "bak" || !liveVideo()],
+      ["Clips de evento · AF41", "Ponderada 35 %", 4, "#9B7FD0", false],
+      ["Datos IT (VLAN 10) · AF21", "Ponderada 20 %", s.it, "#1F7A8C", false],
+      ["Gestión (VLAN 99) · CS2", "Mínimo 5 %", s.gest, "#5A6671", false],
+      ["Wi-Fi (VLAN 50) · DF", "Sale por Internet local", 0, "#2E7D4F", true]
+    ];
+    $("#qosTxt").innerHTML = r === "down" ? "<b>" + s.n + "</b>: sin enlace WAN mientras SD-WAN confirma la caída." :
+      "<b>" + s.n + "</b> sale ahora por " + (r === "bak" ? "el <b>respaldo IPsec</b> (" + cap + " Mbps): viaja solo lo crítico y los clips." : "el <b>MPLS</b> (" + cap + " Mbps)" + (st.scen === "dc" ? " hacia Rosario, solo con lo crítico." : ".")) + " Si el enlace se llena, se recortan video y datos IT, nunca OT ni voz.";
+    $("#qos").innerHTML = rows.map((q, i) => {
+      const cut = q[4] || r === "down";
+      const v = cut ? 0 : q[2] * (0.88 + 0.1 * Math.sin(t + i));
+      return "<div class='qrow" + (cut ? " cut" : "") + "'><div><b>" + q[0] + "</b><div class='tag'>" + (cut && q[2] ? (i === 6 ? q[1] : "Cortado en el respaldo") : q[1]) + "</div></div><div class='meter'><span style='width:" + Math.min(100, v / cap * 100) + "%;background:" + q[3] + "'></span></div><div class='mv'><b>" + fmt(v) + "</b> Mbps</div></div>";
+    }).join("");
+  }
+
+  /* ---------- controles ---------- */
+  $("#speed").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; st.speed = +b.dataset.v; [...$("#speed").children].forEach((x) => x.classList.toggle("active", x === b)); });
+  $("#jump").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) st.h = +b.dataset.t; });
+  $("#svc").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; st.svc = b.dataset.s; [...$("#svc").children].forEach((x) => x.classList.toggle("active", x === b)); });
+  $("#scen").addEventListener("click", (e) => {
+    const sb = e.target.closest(".sub button");
+    if (sb) {
+      st.mplsSede = sb.dataset.k;
+      [...$("#mplsSub").children].forEach((x) => x.classList.toggle("active", x === sb));
+      setScen("mpls"); return;
+    }
+    const b = e.target.closest("#scen > button");
+    if (b) setScen(b.dataset.s);
+  });
+  $("#evtBtn").addEventListener("click", () => triggerEvent(null));
+
+  /* ---------- bucle principal del mapa ---------- */
+  let last = performance.now(), acc = 0;
+  const flowAcc = {};
+  function frame(ts) {
+    const dt = Math.min(0.5, (ts - last) / 1000); last = ts; now += dt;
+    st.h = (st.h + dt * st.speed / 3600) % 24;
+    $("#clock").textContent = hhmm(st.h);
+    phaseMsgs();
+    if (st.pend === "scada" && ((st.h - st.scadaAt + 24) % 24) < 1 && ((st.h - st.scadaAt + 24) % 24) > 0) {
+      st.pend = null; st.scada = true;
+      log("ok", "El jefe de operación enciende a mano la copia del SCADA en Rosario (10.50.40.0/24), con la base replicada. La operación sigue desde los puestos de contingencia; los cruces estuvieron protegidos todo el tiempo.");
+    }
+
+    // trenes y barreras
+    const kms = [];
+    TRAINS.forEach((tr) => {
+      const km = trainKm(tr, st.h);
+      if (km === null) { tr.g.setAttribute("display", "none"); tr.label.setAttribute("display", "none"); return; }
+      kms.push({ km, dir: tr.dir });
+      const p = atKm(km);
+      tr.g.setAttribute("display", "inline");
+      tr.g.setAttribute("transform", "translate(" + p.x.toFixed(1) + " " + p.y.toFixed(1) + ") rotate(" + p.ang.toFixed(1) + ")");
+      tr.label.setAttribute("display", "inline");
+      tr.label.setAttribute("x", p.x.toFixed(1)); tr.label.setAttribute("y", (p.y - 14).toFixed(1));
+      tr.label.textContent = (tr.kind === "pax" ? "Pasajeros" : "Carga") + " · km " + Math.round(km);
+    });
+    const pd = panDest();
+    PANS.forEach((p) => {
+      // barreras bajas desde el sensor de aproximación (~1,1 km) hasta que la cola pasa el cruce
+      const down = kms.some((t) => { const d = (p.km - t.km) * t.dir; return d < 1.15 && d > -0.25; });
+      const blind = p.acc === "A4" ? !pd : routeOf(p.sede) === "down";
+      if (down !== p.down) {
+        p.down = down;
+        // telemetría del cambio de estado (estado de barrera, CS5) hacia el SCADA
+        if (!blind && svcOn("ot")) {
+          const H = p.acc === "A4" ? BY[pd] : BY[hub()];
+          if (p.acc === "A4") sendPacket([p.p, I, H.p], COL.ot, { svc: "ot", r: 3.2 });
+          else { const r = routeOf(p.sede); const tail = r === "local" ? [] : pathFrom(p.sede, r).slice(1); sendPacket([p.p, BY[p.sede].p].concat(tail), COL.ot, { svc: "ot", r: 3.2 }); }
+        }
+      }
+      const evt = st.evt && st.evt.pan === p && now - st.evt.t < 6;
+      const fill = blind ? "#9AA3AB" : (down || evt) ? "#B8442F" : p.acc === "A1" ? "#1F7A8C" : "#E8A33D";
+      if (p._f !== fill) { p.dot.setAttribute("fill", fill); p._f = fill; }
+      const r = (evt ? 7 : down ? 4.5 : p.acc === "A1" ? 3.4 : 2.6);
+      if (p._r !== r) { p.dot.setAttribute("r", r); p._r = r; }
+    });
+
+    // clip de evento: ráfagas moradas mientras dura
+    if (st.evt && now - st.evt.t < 6 && svcOn("clip") && Math.random() < dt * 6) {
+      const p = st.evt.pan;
+      if (p.acc === "A4" && pd) sendPacket([p.p, I, BY[pd].p], COL.clip, { ring: COL.video, r: 3.5 });
+      if (p.acc === "A1" && routeOf(p.sede) !== "down") { const r = routeOf(p.sede); sendPacket([p.p, BY[p.sede].p].concat(r === "local" ? [] : pathFrom(p.sede, r).slice(1)), COL.clip, { ring: COL.video, r: 3.5 }); }
+    }
+
+    // tráfico de las estaciones
+    REG.forEach((s) => {
+      const r = routeOf(s.k);
+      if (r === "local" || r === "down") return;
+      const mix = [["ot", s.ot + 0.1 * s.pan], ["voz", s.voz * 3], ["datos", s.it], ["gest", s.gest]];
+      if (r === "mpls" && liveVideo()) mix.push(["video", s.video]);
+      mix.forEach(([svc, mb]) => {
+        if (!svcOn(svc)) return;
+        const key = s.k + svc;
+        flowAcc[key] = (flowAcc[key] || 0) + dt * (0.35 + mb * 0.06);
+        if (flowAcc[key] >= 1) {
+          flowAcc[key] = 0;
+          const path = pathFrom(s.k, r);
+          // voz y gestión van en los dos sentidos
+          sendPacket((svc === "voz" || svc === "gest") && Math.random() < 0.5 ? path.slice().reverse() : path, COL[svc], { svc });
+        }
+      });
+    });
+    // túneles de pasos a nivel lejanos: telemetría continua de muestra
+    if (pd && svcOn("ot") && Math.random() < dt * 2.2) {
+      const p = PANS[Math.floor(Math.random() * PANS.length)];
+      if (p.acc === "A4") sendPacket([p.p, I, BY[pd].p], COL.ot, { svc: "ot", r: 2.6 });
+    }
+
+    // mover paquetes
+    for (let i = packets.length - 1; i >= 0; i--) {
+      const k = packets[i];
+      k.s += k.v * dt * (reduced ? 0 : 1);
+      if (reduced) k.s = k.len;
+      if (k.s >= k.len) { k.c.remove(); packets.splice(i, 1); continue; }
+      let s = k.s, j = 0; while (s > k.segs[j]) { s -= k.segs[j]; j++; }
+      const a = k.path[j], b = k.path[j + 1], u = s / k.segs[j];
+      k.c.setAttribute("cx", (a.x + (b.x - a.x) * u).toFixed(1));
+      k.c.setAttribute("cy", (a.y + (b.y - a.y) * u).toFixed(1));
+    }
+
+    // enlaces, anillos y textos de estado
+    const blink = Math.floor(now * 3) % 2 === 0;
+    SEDES.forEach((s) => {
+      const r = routeOf(s.k);
+      const dcDown = st.scen === "dc" && s.k === "retiro";
+      const mplsCut = (st.scen === "mpls" && st.mplsSede === s.k) || dcDown;
+      L[s.k].mpls.setAttribute("stroke", mplsCut ? "#B8442F" : "#14202B");
+      L[s.k].mpls.setAttribute("stroke-dasharray", mplsCut ? "4 8" : "none");
+      L[s.k].mpls.setAttribute("opacity", r === "bak" ? .25 : .75);
+      L[s.k].bak.setAttribute("stroke-width", r === "bak" ? 5 : 2.5);
+      L[s.k].bak.setAttribute("opacity", dcDown ? .2 : r === "bak" || (st.scen === "mpls" && st.mplsSede === "retiro" && s.k === "retiro") ? 1 : .55);
+      const ring = dcDown ? "#B8442F" : r === "down" ? (blink ? "#B8442F" : "#fff") : r === "bak" ? "#E8A33D" : "#2E7D4F";
+      nodeRing[s.k].setAttribute("stroke", ring);
+    });
+    dedR.setAttribute("stroke", st.scen === "vpn" || st.scen === "dc" ? "#B8442F" : "#2E7D4F");
+    dedR.setAttribute("opacity", st.scen === "vpn" || st.scen === "dc" ? .5 : 1);
+    dedRo.setAttribute("opacity", pd === "rosario" ? 1 : .35);
+    dedRo.setAttribute("stroke-width", pd === "rosario" ? 5 : 3);
+    fgLabel.textContent = st.scen === "fg" ? (phase() < 1.5 ? "FortiGate A falla… B toma el control" : "Clúster: B activo · A en reparación") : st.scen === "dc" ? "Data center caído" : "Clúster FortiGate A activo · B en espera";
+    fgLabel.setAttribute("fill", st.scen === "fg" && phase() < 1.5 ? "#B8442F" : st.scen === "dc" ? "#B8442F" : "#2E7D4F");
+    scadaLabel.textContent = st.scen === "dc" ? (st.scada ? "SCADA de reserva: ACTIVO (hub)" : phase() < DETECT ? "Detectando la caída…" : "Hub de la estrella · SCADA por encender") : "SCADA de reserva apagado · hub secundario";
+    scadaLabel.setAttribute("fill", st.scen === "dc" ? (st.scada ? "#2E7D4F" : "#8F5400") : "#4A5661");
+
+    // banner
+    const b = $("#banner"); let cls = "banner", txt;
+    const nm = BY[st.mplsSede].n;
+    if (st.scen === "normal") txt = "Operación normal: cada sede usa su MPLS hacia el CCO de Retiro y el respaldo por Internet solo mantiene los túneles armados. Los pasos a nivel A1 suben por la fibra a su estación; los A4, por su VPN IPsec al Internet dedicado del CCO.";
+    else if (detecting()) { cls += " bad"; txt = st.scen === "mpls" ? "MPLS de " + nm + " caído: SD-WAN está confirmando la falla (en la realidad, 1 a 3 segundos)…" : st.scen === "vpn" ? "Internet dedicado del CCO caído: los routers A4 reintentan contra Retiro antes de pasar a su segundo destino…" : "Retiro no responde: los routers esperan que OSPF dé por caídos los túneles al hub principal…"; }
+    else if (st.scen === "mpls") { cls += " warn"; txt = (st.mplsSede === "retiro" ? "MPLS de Retiro caído: las cuatro estaciones llegan al CCO por sus túneles IPsec. " : nm + " sale por su respaldo IPsec (" + BY[st.mplsSede].bakTxt + "). ") + "Viaja solo lo crítico; el video en vivo sigue grabándose en el NVR local."; }
+    else if (st.scen === "fg") { cls += phase() < 1.5 ? " bad" : ""; txt = phase() < 1.5 ? "Falla el FortiGate activo de Retiro…" : "El par del clúster tomó el control en 1 o 2 segundos: no se perdió nada. Por eso Retiro duplica firewalls, núcleo y servidores críticos."; }
+    else if (st.scen === "vpn") { cls += " warn"; txt = "Los 156 pasos a nivel A4 entran ahora por el Internet dedicado de Rosario (en verde). Los 37 por fibra no se enteran: suben por el MPLS de su estación."; }
+    else if (st.scen === "dc") { cls += " warn"; txt = "Rosario es el centro de la estrella: le llegan lo crítico de las tres estaciones por MPLS (~59 Mbps) y los túneles de los 156 pasos a nivel por su Internet dedicado. " + (st.scada ? "La copia del SCADA ya está encendida." : "Falta encender a mano la copia del SCADA (15 a 30 minutos)."); }
+    if (b.className !== cls) b.className = cls;
+    if (b.textContent !== txt) b.textContent = txt;
+
+    acc += dt;
+    if (acc > 0.25) { acc = 0; drawLinks(loads(), now); drawQos(now); }
+    requestAnimationFrame(frame);
+  }
+
+  /* ---------- paso a nivel de cerca ---------- */
+  const pan = $("#pan");
+  const P = { cx: 500, sA: 110, sB: 890, scale: 390 / 1100 }; // 1.100 m de sensor a cruce en 390 px
+  const pz = { acc: "A1", car: false, carT: 0, carGo: 0, fiber: false, net: false, buf: 0, t: 0 };
+  // fondo
+  el("rect", { x: 0, y: 0, width: 1000, height: 400, fill: "#F3F6EE" }, pan);
+  el("rect", { x: 455, y: 0, width: 90, height: 400, fill: "#C9C7C0" }, pan);              // calle
+  el("line", { x1: 500, y1: 0, x2: 500, y2: 400, stroke: "#fff", "stroke-width": 3, "stroke-dasharray": "18 14" }, pan);
+  el("rect", { x: 0, y: 186, width: 1000, height: 28, fill: "#BDB5A2" }, pan);             // balasto
+  for (let x = 4; x < 1000; x += 14) el("rect", { x: x, y: 184, width: 6, height: 32, fill: "#8A7A5E" }, pan);
+  el("line", { x1: 0, y1: 193, x2: 1000, y2: 193, stroke: "#5D5A55", "stroke-width": 3 }, pan);
+  el("line", { x1: 0, y1: 207, x2: 1000, y2: 207, stroke: "#5D5A55", "stroke-width": 3 }, pan);
+  // sensores
+  const sensors = [["A", P.sA], ["B", P.sB]].map(([n, x]) => {
+    const g = el("g", {}, pan);
+    const r = el("rect", { x: x - 9, y: 214, width: 18, height: 10, rx: 2, fill: "#14202B" }, g);
+    el("text", { x: x, y: 244, "text-anchor": "middle", "font-size": 13, "font-weight": 600, fill: "#14202B" }, g).textContent = "Sensor " + n;
+    el("text", { x: x, y: 260, "text-anchor": "middle", "font-size": 11.5, fill: "#4A5661" }, g).textContent = "1.040–1.250 m";
+    return r;
+  });
+  const det = el("rect", { x: 490, y: 214, width: 20, height: 8, rx: 2, fill: "#14202B" }, pan);
+  el("text", { x: 556, y: 240, "font-size": 12, fill: "#4A5661" }, pan).textContent = "detector en el cruce";
+  // barreras y luces
+  function barrier(x, y, flip) {
+    const g = el("g", {}, pan);
+    el("rect", { x: x - 5, y: y - 5, width: 10, height: 26, fill: "#14202B" }, g);
+    const arm = el("g", {}, g);
+    for (let i = 0; i < 6; i++) el("rect", { x: flip ? -(i + 1) * 16 : i * 16, y: -3, width: 16, height: 7, fill: i % 2 ? "#fff" : "#B8442F", stroke: "#14202B", "stroke-width": .6 }, arm);
+    arm.setAttribute("transform", "translate(" + x + " " + y + ") scale(0.1 1)");
+    const l1 = el("circle", { cx: x + (flip ? 14 : -14), cy: y + 8, r: 5, fill: "#5D5A55" }, g);
+    const l2 = el("circle", { cx: x + (flip ? 26 : -26), cy: y + 8, r: 5, fill: "#5D5A55" }, g);
+    return { arm, x, y, flip, l1, l2 };
+  }
+  const bars = [barrier(450, 150, false), barrier(550, 250, true)];
+  // auto en la calle
+  const car = el("g", { display: "none" }, pan);
+  el("rect", { x: -16, y: -26, width: 32, height: 52, rx: 8, fill: "#2B5D8A", stroke: "#14202B", "stroke-width": 1.5 }, car);
+  el("rect", { x: -11, y: -16, width: 22, height: 12, rx: 3, fill: "#BFD6E8" }, car);
+  const carRing = el("circle", { r: 40, fill: "none", stroke: "#B8442F", "stroke-width": 3, "stroke-dasharray": "6 5" }, car);
+  // gabinete de borde y cámara
+  el("rect", { x: 580, y: 270, width: 150, height: 92, rx: 6, fill: "#fff", stroke: "#14202B", "stroke-width": 1.5 }, pan);
+  el("text", { x: 655, y: 290, "text-anchor": "middle", "font-size": 13, "font-weight": 600, fill: "#14202B" }, pan).textContent = "Gabinete de borde";
+  el("text", { x: 655, y: 307, "text-anchor": "middle", "font-size": 11.5, fill: "#4A5661" }, pan).textContent = "computador · switch PoE";
+  el("text", { x: 655, y: 322, "text-anchor": "middle", "font-size": 11.5, fill: "#4A5661" }, pan).textContent = "router 5G dos chips";
+  const bufTxt = el("text", { x: 655, y: 346, "text-anchor": "middle", "font-size": 12, "font-weight": 600, fill: "#2E7D4F" }, pan);
+  el("rect", { x: 380, y: 268, width: 70, height: 60, rx: 6, fill: "#fff", stroke: "#14202B", "stroke-width": 1.5 }, pan);
+  el("text", { x: 415, y: 290, "text-anchor": "middle", "font-size": 12, "font-weight": 600, fill: "#14202B" }, pan).textContent = "Control.";
+  el("text", { x: 415, y: 306, "text-anchor": "middle", "font-size": 12, "font-weight": 600, fill: "#14202B" }, pan).textContent = "SIL";
+  el("text", { x: 415, y: 320, "text-anchor": "middle", "font-size": 10.5, fill: "#4A5661" }, pan).textContent = "barreras";
+  el("line", { x1: 450, y1: 300, x2: 580, y2: 300, stroke: "#4A5661", "stroke-width": 2, "stroke-dasharray": "3 3" }, pan);
+  el("text", { x: 500, y: 318, "text-anchor": "middle", "font-size": 10.5, fill: "#4A5661" }, pan).textContent = "solo lectura";
+  const cam = el("g", {}, pan);
+  el("rect", { x: 560, y: 120, width: 26, height: 14, rx: 3, fill: "#14202B" }, cam);
+  el("circle", { cx: 560, cy: 127, r: 5, fill: "#6B4FA0" }, cam);
+  el("text", { x: 592, y: 120, "font-size": 11.5, fill: "#4A5661" }, cam).textContent = "cámara con analítica";
+  // uplink hacia el CCO
+  const upFiber = el("path", { d: "M730 300 L 840 300 L 840 330 L 990 330", fill: "none", stroke: "#1F7A8C", "stroke-width": 4 }, pan);
+  const up5g = el("path", { d: "M720 270 L 780 70 L 990 70", fill: "none", stroke: "#E8A33D", "stroke-width": 3, "stroke-dasharray": "8 6" }, pan);
+  const upTxt1 = el("text", { x: 990, y: 352, "text-anchor": "end", "font-size": 12.5, fill: "#1F7A8C", "font-weight": 600 }, pan);
+  const upTxt2 = el("text", { x: 990, y: 58, "text-anchor": "end", "font-size": 12.5, fill: "#8F5400", "font-weight": 600 }, pan);
+  const upPk = el("g", {}, pan);
+  // tren
+  const ptrain = el("g", {}, pan);
+  for (let i = 0; i < 4; i++) {
+    el("rect", { x: -i * 64 - 60, y: 186, width: 60, height: 28, rx: i === 0 ? 10 : 4, fill: i === 0 ? "#14202B" : "#22313E", stroke: "#E8A33D", "stroke-width": 1.5 }, ptrain);
+    for (let w = 0; w < 3; w++) el("rect", { x: -i * 64 - 52 + w * 17, y: 193, width: 11, height: 8, rx: 1.5, fill: "#BFD6E8" }, ptrain);
+  }
+  const clockTxt = el("text", { x: 16, y: 30, "font-size": 15, "font-weight": 600, fill: "#14202B" }, pan);
+  const msgTxt = el("text", { x: 16, y: 52, "font-size": 13.5, fill: "#4A5661" }, pan);
+
+  const V = 41.7, LEN = 256; // 150 km/h; formación de 4 coches, unos 256 m
+  const START = -1700, END = 1700 + LEN;
+  const pzStatus = $("#panStatus");
+  function setPanBtn(id, on) { $(id).classList.toggle("active", on); }
+  $("#panAcc").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; pz.acc = b.dataset.a; [...$("#panAcc").children].forEach((x) => x.classList.toggle("active", x === b)); pz.fiber = false; setPanBtn("#panFiber", false); $("#panFiber").disabled = pz.acc === "A4"; });
+  $("#panCar").addEventListener("click", () => { pz.car = true; pz.carT = 0; pz.carGo = 0; });
+  $("#panFiber").addEventListener("click", () => { pz.fiber = !pz.fiber; setPanBtn("#panFiber", pz.fiber); });
+  $("#panNet").addEventListener("click", () => { pz.net = !pz.net; setPanBtn("#panNet", pz.net); });
+  let pk2 = [], pkAcc = 0, pzLast = performance.now(), lastState = "";
+  function panFrame(ts) {
+    const dt = Math.min(0.25, (ts - pzLast) / 1000) * 2; pzLast = ts; // ×2: más ágil que el tiempo real
+    pz.t += dt;
+    const head = START + ((pz.t * V) % (END - START + 300));   // metros del frente respecto del cruce
+    const tail = head - LEN;
+    const approach = head > -1100 && tail < 30;                 // sensor A disparado y cola sin salir
+    const sinceA = approach ? (head + 1100) / V : 0;            // segundos desde el sensor A
+    const lights = approach;
+    const angle = !approach ? 0 : Math.min(90, Math.max(0, (sinceA - 5) * 11)); // 5 s de luces, después bajan en ~8 s
+    const occupied = head > -20 && tail < 20;
+    const x = (m) => P.cx + m * P.scale;
+    ptrain.setAttribute("transform", "translate(" + x(head).toFixed(1) + " 0)");
+    bars.forEach((b) => {
+      // vista desde arriba: la barrera levantada se ve corta; baja, cruza la calle
+      b.arm.setAttribute("transform", "translate(" + b.x + " " + b.y + ") scale(" + Math.max(0.1, angle / 90).toFixed(3) + " 1)");
+      const on = lights && Math.floor(pz.t * 2.5) % 2;
+      b.l1.setAttribute("fill", lights && on ? "#E23B2E" : "#5D5A55");
+      b.l2.setAttribute("fill", lights && !on ? "#E23B2E" : "#5D5A55");
+    });
+    sensors[0].setAttribute("fill", head > -1100 && head < -1100 + 3 * V ? "#E8A33D" : "#14202B");
+    det.setAttribute("fill", occupied ? "#E8A33D" : "#14202B");
+    // auto detenido: entra, queda sobre la vía hasta que el CCO avisa y se retira
+    if (pz.car) {
+      pz.carT += dt;
+      // se retira a los 7 s, o antes si el tren ya está a menos de 600 m
+      if (!pz.carGo && pz.carT > 2 && (pz.carT > 9 || (approach && head > -600))) pz.carGo = pz.carT;
+      const cy = pz.carT < 2 ? -40 + pz.carT * 120 : !pz.carGo ? 200 : 200 + (pz.carT - pz.carGo) * 160;
+      car.setAttribute("display", "inline");
+      car.setAttribute("transform", "translate(522 " + cy.toFixed(0) + ")");
+      carRing.setAttribute("display", pz.carT > 2 && !pz.carGo ? "inline" : "none");
+      if (cy > 460) pz.car = false;
+    } else car.setAttribute("display", "none");
+    const evt = pz.car && pz.carT > 2 && !pz.carGo;
+
+    // camino de los datos
+    const useFiber = pz.acc === "A1" && !pz.fiber && !pz.net;
+    const use5g = !pz.net && !useFiber;
+    upFiber.setAttribute("stroke", pz.acc !== "A1" ? "#D9D3C4" : pz.fiber || pz.net ? "#B8442F" : "#1F7A8C");
+    upFiber.setAttribute("stroke-dasharray", pz.fiber || pz.net ? "4 8" : "none");
+    up5g.setAttribute("stroke", pz.net ? "#B8442F" : "#E8A33D");
+    up5g.setAttribute("stroke-width", use5g ? 5 : 2);
+    up5g.setAttribute("opacity", use5g || pz.net ? 1 : .45);
+    upTxt1.textContent = pz.acc === "A1" ? (pz.fiber || pz.net ? "fibra cortada" : "A1 · fibra SM a la estación → MPLS → SCADA del CCO") : "A4: sin fibra";
+    upTxt2.textContent = pz.acc === "A1" ? (use5g ? "5G de respaldo → VPN IPsec → SCADA del CCO" : "5G de respaldo (en espera)") : (pz.net ? "sin Internet" : "Internet fijo o 5G → VPN IPsec → SCADA del CCO");
+    const path = useFiber ? [[730, 300], [840, 300], [840, 330], [1000, 330]] : [[720, 270], [780, 70], [1000, 70]];
+    const st8 = (approach ? "barreras " + (angle >= 90 ? "bajas" : "bajando") : "barreras altas") + (occupied ? " · cruce ocupado" : "");
+    if (st8 !== lastState) { lastState = st8; if (pz.net) pz.buf++; else pkSend(path, "#B8442F", 5); }
+    pkAcc += dt;
+    if (pkAcc > (evt ? 0.12 : 0.9)) {
+      pkAcc = 0;
+      if (pz.net) pz.buf += evt ? 1 : 0.2;
+      else {
+        if (pz.buf > 0) { pkSend(path, "#5A6671", 4); pz.buf = Math.max(0, pz.buf - 3); }
+        pkSend(path, evt ? "#9B7FD0" : "#B8442F", evt ? 5 : 3.5);
+      }
+    }
+    for (let i = pk2.length - 1; i >= 0; i--) {
+      const k = pk2[i]; k.s += 420 * dt;
+      if (k.s >= k.len) { k.c.remove(); pk2.splice(i, 1); continue; }
+      let s = k.s, j = 0; while (s > k.seg[j]) { s -= k.seg[j]; j++; }
+      const a = k.p[j], b = k.p[j + 1], u = s / k.seg[j];
+      k.c.setAttribute("cx", a[0] + (b[0] - a[0]) * u); k.c.setAttribute("cy", a[1] + (b[1] - a[1]) * u);
+    }
+    bufTxt.textContent = pz.net ? "guardando: " + Math.round(pz.buf) + " registros" : pz.buf > 0 ? "enviando lo guardado…" : "enlace OK";
+    bufTxt.setAttribute("fill", pz.net ? "#B8442F" : "#2E7D4F");
+    const secs = approach && head < 0 ? Math.max(0, -head / V) : null;
+    clockTxt.textContent = approach ? (head < 0 ? "Tren a " + Math.round(-head) + " m · llega en " + secs.toFixed(0) + " s (150 km/h)" : "Tren pasando el cruce") : "Vía libre";
+    msgTxt.textContent = evt ? "La analítica detecta el vehículo: alarma al SCADA y clip de 4 Mbps (AF41) al VMS del CCO; el CCO avisa al maquinista por radio." :
+      approach ? "El sensor A avisó con ~26 s de anticipo: el controlador SIL prende luces y baja las barreras, sin depender de la red." : "El gabinete manda estado, alarmas y telemetría: unos 0,1 Mbps continuos.";
+    pzStatus.innerHTML =
+      "<div><span class='k'>Barreras</span><b>" + (approach ? (angle >= 90 ? "Bajas" : "Bajando") : "Altas") + "</b>las maneja el controlador SIL</div>" +
+      "<div><span class='k'>Camino al CCO</span><b>" + (pz.net ? "Ninguno" : useFiber ? "Fibra → MPLS" : "5G → VPN IPsec") + "</b>" + (pz.net ? "el cruce sigue protegido" : pz.acc === "A1" ? (useFiber ? "puerto ruteado del switch OT" : "la fibra está cortada") : "túnel iniciado por el gabinete (CGNAT ok)") + "</div>" +
+      "<div><span class='k'>Video</span><b>" + (evt ? "Clip 4 Mbps" : "Grabando local") + "</b>" + (evt ? "AF41, viaja también por el respaldo" : "solo transmite ante un evento") + "</div>" +
+      "<div><span class='k'>Subred</span><b>" + (pz.acc === "A1" ? "10.60.20.0/28" : "10.60.128.0/28") + "</b>6 en uso, 8 de reserva · zona OT-PaN</div>";
+    requestAnimationFrame(panFrame);
+  }
+  function pkSend(p, color, r) {
+    if (pk2.length > 40) return;
+    const seg = []; let len = 0;
+    for (let i = 0; i < p.length - 1; i++) { const d = Math.hypot(p[i + 1][0] - p[i][0], p[i + 1][1] - p[i][1]); seg.push(d); len += d; }
+    pk2.push({ p, seg, len, s: 0, c: el("circle", { r, fill: color, stroke: "#fff", "stroke-width": 1.2, cx: p[0][0], cy: p[0][1] }, upPk) });
+  }
+
+  log("ok", "Arranca la simulación a las 19:40. El tren de pasajeros sale de Retiro a las 19:55 y llega a Rosario a las 3:29.");
+  requestAnimationFrame(frame);
+  requestAnimationFrame(panFrame);
+})();
+</script>
+</body>
+</html>

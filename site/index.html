@@ -17,9 +17,10 @@
         <button class="nav-tab active" data-sec="inicio" onclick="showSection('inicio')">Resumen</button>
         <span class="nav-group">Simulaciones</span>
         <button class="nav-tab" data-sec="recorrido" onclick="showSection('recorrido')">1 · Recorrido</button>
-        <button class="nav-tab" data-sec="por-dentro" onclick="showSection('por-dentro')">2 · Por dentro</button>
-        <button class="nav-tab" data-sec="simulacion" onclick="showSection('simulacion')">3 · Mapa</button>
+        <button class="nav-tab" data-sec="por-dentro" onclick="showSection('por-dentro')">2 · Por dentro (ant.)</button>
+        <button class="nav-tab" data-sec="simulacion" onclick="showSection('simulacion')">3 · Mapa (ant.)</button>
         <button class="nav-tab" data-sec="sedes-menores" onclick="showSection('sedes-menores')">4 · Sedes menores</button>
+        <button class="nav-tab" data-sec="en-vivo" onclick="showSection('en-vivo')">5 · En vivo</button>
         <span class="nav-group">Documento</span>
         <button class="nav-tab" data-sec="diseno-wan" onclick="showSection('diseno-wan')">Diseño WAN</button>
         <button class="nav-tab" data-sec="diagnostico" onclick="showSection('diagnostico')">Diagnóstico</button>
@@ -41,14 +42,14 @@
         <p class="eyebrow">TA048 Redes · Ramal Retiro–Rosario Norte</p>
         <h1>Red WAN regional para Smart Rail</h1>
         <p class="lead">
-          Une el Centro de Control de Operaciones (CCO) de Retiro con Campana, San Pedro, San Nicolás, la terminal y
-          los talleres de Rosario, y los 193 pasos a nivel del ramal.
+          Une el Centro de Control de Operaciones (CCO) de Retiro con Campana, San Pedro, San Nicolás y la terminal de
+          Rosario, que además es el sitio de respaldo del CCO, y los 193 pasos a nivel del ramal.
         </p>
         <div class="chips">
-          <span class="chip">Estrella con núcleo en el CCO</span>
-          <span class="chip">Principal: MPLS (Telecom)</span>
-          <span class="chip">Respaldo: SD-WAN + IPSec (Claro)</span>
-          <span class="chip">6 VLANs · OSPF por áreas + eBGP</span>
+          <span class="chip">Estrella doble: Retiro y Rosario</span>
+          <span class="chip">Principal: MPLS</span>
+          <span class="chip">Respaldo: SD-WAN + VPN IPsec de otro proveedor</span>
+          <span class="chip">6 VLANs + 41 · OSPF por áreas + eBGP</span>
         </div>
       </div>
 
@@ -65,36 +66,36 @@
         </div>
         <div class="kpi">
           <div class="kpi-label">Tráfico WAN CCO</div>
-          <div class="kpi-val">298 Mbps</div>
-          <div class="kpi-sub">Con 30 % de margen</div>
+          <div class="kpi-val">194,7 Mbps</div>
+          <div class="kpi-sub">Con 30 % de margen · se contratan 200</div>
         </div>
         <div class="kpi">
-          <div class="kpi-label">CAPEX línea completa</div>
-          <div class="kpi-val">USD 2,87 M</div>
-          <div class="kpi-sub">USD 3,76 M a 3 años</div>
+          <div class="kpi-label">CAPEX pasos a nivel</div>
+          <div class="kpi-val">USD 2,78 M</div>
+          <div class="kpi-sub">USD 3,65 M a 3 años</div>
         </div>
       </div>
 
       <div>
         <h2 class="block-title">Simulaciones</h2>
-        <p class="block-sub">Cuatro recorridos interactivos. Cada uno se abre dentro de esta página.</p>
+        <p class="block-sub">Cinco recorridos interactivos. Cada uno se abre dentro de esta página. La 5 muestra todo el sistema funcionando con los datos de la versión condensada.</p>
         <div class="grid-4">
           <article class="card sim-card">
             <span class="num-tag">1</span>
             <h3>Recorrido por paradas</h3>
-            <p>La red parada por parada, desde el data center de Retiro hasta los talleres de Rosario.</p>
+            <p>La red parada por parada, desde el data center de Retiro hasta la terminal de Rosario.</p>
             <div class="card-actions"><button class="btn btn-primary btn-sm" type="button" onclick="showSection('recorrido')">Abrir</button></div>
           </article>
           <article class="card sim-card">
             <span class="num-tag">2</span>
             <h3>La red por dentro</h3>
-            <p>Troncal de servicios, rack de estación y nave de Talleres Rosario, animados.</p>
+            <p>Versión anterior (octubre): troncal de servicios, rack de estación y nave de talleres, animados.</p>
             <div class="card-actions"><button class="btn btn-primary btn-sm" type="button" onclick="showSection('por-dentro')">Abrir</button></div>
           </article>
           <article class="card sim-card">
             <span class="num-tag">3</span>
             <h3>Mapa a escala</h3>
-            <p>Cortes de fibra en cualquier punto de la vía y conmutación SD-WAN al respaldo.</p>
+            <p>Versión anterior (octubre): cortes de fibra a lo largo de la vía. La simulación 5 la reemplaza con el MPLS de operador.</p>
             <div class="card-actions"><button class="btn btn-primary btn-sm" type="button" onclick="showSection('simulacion')">Abrir</button></div>
           </article>
           <article class="card sim-card">
@@ -102,6 +103,12 @@
             <h3>Sedes menores</h3>
             <p>LAN de Campana, San Pedro y San Nicolás, llegada de los pasos a nivel, QoS y direccionamiento.</p>
             <div class="card-actions"><button class="btn btn-primary btn-sm" type="button" onclick="showSection('sedes-menores')">Abrir</button></div>
+          </article>
+          <article class="card sim-card">
+            <span class="num-tag">5</span>
+            <h3>Sistema en vivo</h3>
+            <p>Trenes en marcha, barreras de los 193 pasos a nivel, tráfico por MPLS y respaldo, y las cuatro fallas de la sección 8.6.</p>
+            <div class="card-actions"><button class="btn btn-primary btn-sm" type="button" onclick="showSection('en-vivo')">Abrir</button></div>
           </article>
         </div>
       </div>
@@ -123,7 +130,7 @@
           <h3>Objetivos y alcance</h3>
           <p>Diseñar una WAN regional segura, disponible y de alto rendimiento. Se presupuesta una red nueva desde cero.</p>
           <ul class="clean">
-            <li>Diagnóstico remoto de la infraestructura de cada estación y taller.</li>
+            <li>Diagnóstico remoto de la infraestructura de cada estación.</li>
             <li>Ancho de banda por servicio y selección de tecnologías WAN.</li>
             <li>Topología física y lógica para las 5 sedes y los 193 pasos a nivel.</li>
           </ul>
@@ -148,7 +155,7 @@
               <tr><td><strong>Estación Campana</strong></td><td>Estación regional (recibe además 6 pasos a nivel cercanos por fibra).</td></tr>
               <tr><td><strong>Estación San Pedro</strong></td><td>Estación regional (recibe 8 pasos a nivel cercanos por fibra; única sede sin nodo REFEFO).</td></tr>
               <tr><td><strong>Estación San Nicolás</strong></td><td>Estación regional (recibe 11 pasos a nivel cercanos por fibra).</td></tr>
-              <tr><td><strong>Estación Rosario Norte</strong></td><td>Talleres y terminal (recibe 12 pasos a nivel cercanos por fibra; sede de mayor demanda).</td></tr>
+              <tr><td><strong>Estación Rosario</strong></td><td>Terminal y sitio de respaldo del CCO (recibe 12 pasos a nivel cercanos por fibra y, si cae Retiro, los túneles de los 156 lejanos).</td></tr>
               <tr><td><strong>Pasos a nivel (193)</strong></td><td>OT/SCADA: sensores, barreras y cámara en VLAN OT. 37 a &lt;5 km van por fibra al MPLS de su estación; 156 por router 5G/Internet fijo con VPN IPSec al CCO.</td></tr>
             </tbody>
           </table>
@@ -189,10 +196,10 @@
           <table>
             <thead><tr><th>Grupo</th><th>Qué incluye</th><th>Prioridad</th></tr></thead>
             <tbody>
-              <tr><td><strong>Datos OT</strong></td><td>Estados de señales y enclavamientos, sensores de vía, pasos a nivel, SCADA de energía, posición de trenes</td><td><span class="badge b-danger">Crítica (1.ª)</span></td></tr>
+              <tr><td><strong>Datos OT</strong></td><td>Estados de señales y enclavamientos, sensores de vía, pasos a nivel y posición de los trenes</td><td><span class="badge b-danger">Crítica (1.ª)</span></td></tr>
               <tr><td><strong>Voz</strong></td><td>Radio entre maquinistas y CCO, telefonía entre sedes para advertir problemas</td><td><span class="badge b-warn">Alta</span></td></tr>
               <tr><td><strong>Video</strong></td><td>Cámaras de vías, andenes y pasos a nivel</td><td><span class="badge b-info">Media</span></td></tr>
-              <tr><td><strong>Datos IT</strong></td><td>Venta de pasajes, ERP, mantenimiento, correo corporativo</td><td><span class="badge b-info">Media</span></td></tr>
+              <tr><td><strong>Datos IT</strong></td><td>Venta de pasajes, ERP, mantenimiento, correo: información que no es inmediata</td><td><span class="badge b-info">Media</span></td></tr>
               <tr><td><strong>Gestión</strong></td><td>Monitoreo de equipos de red (SNMP, NetFlow)</td><td><span class="badge b-info">Media</span></td></tr>
               <tr><td><strong>Internet</strong></td><td>Navegación y Wi-Fi, con salida local en cada sede (no usa la WAN)</td><td><span class="badge b-accent">Best effort (última)</span></td></tr>
             </tbody>
@@ -207,7 +214,7 @@
         <summary>Fuentes de esta sección</summary>
         <div class="more-body">
         <ul class="sources-list">
-          <li>Documento interno: <strong>SmartRail_Red_WAN.pdf</strong> — Secciones 1 a 4.2 (pp. 1–2) e Informe preliminar OT/SCADA (p. 27).</li>
+          <li>Documento del Drive, pestaña <strong>«Versión condensada»</strong> — Secciones 1 a 4.3.</li>
           <li><a href="https://www.openstreetmap.org/relation/7549995" target="_blank" rel="noopener">OpenStreetMap — Relación «Ramal ferroviario Retiro–Rosario» (7549995)</a> (conteo de 193 pasos a nivel y 95 peatonales).</li>
           <li><a href="https://claude.ai/artifact/Tqfz3P1DcKxAJ39bvfxhKA" target="_blank" rel="noopener">Artefacto interactivo Smart Rail — Recorrido de la red</a> y <a href="https://claude.ai/artifact/KrenBAkAyYatUSXvUfcgnE" target="_blank" rel="noopener">Presentación de 16 slides</a>.</li>
         </ul>
@@ -263,26 +270,36 @@
     </div>
   </section>
 
+  <section id="sec-en-vivo" class="sim-full-section">
+    <iframe class="sim-full-frame" data-src="SmartRail-5-Sistema-en-vivo.html?v=1" title="5 · Sistema en vivo"></iframe>
+    <div class="sim-sources-bar">
+      <span><strong>Fuentes:</strong> Versión condensada (6.1, 8.2, 8.3, 8.5.4, 8.6 y 8.6.1), horarios del diagnóstico (5.3)</span>
+      <span class="sim-sources-links">
+        <a href="SmartRail-5-Sistema-en-vivo.html?v=1" target="_blank" rel="noopener">Abrir independiente ↗</a>
+      </span>
+    </div>
+  </section>
+
   <!-- ========================================================= -->
-  <!-- SECCIÓN: DISEÑO WAN Y RED (SECCIONES 5, 6, 7)             -->
+  <!-- SECCIÓN: DISEÑO WAN Y RED (SECCIONES 6 A 9)               -->
   <!-- ========================================================= -->
   <section id="sec-diseno-wan" class="page-section">
     <div class="container">
       <div class="section-header">
-        <p class="eyebrow">Secciones 5, 6 y 7 del documento</p>
+        <p class="eyebrow">Secciones 6, 7, 8 y 9 de la versión condensada</p>
           <h1>Dimensionamiento WAN y diseño de red</h1>
-          <p>Cálculo de tráfico por servicio, enlaces recomendados, topología física/lógica, VLANs, OSPF y BGP.</p>
+          <p>Cálculo de tráfico por servicio, enlaces recomendados, topología física y lógica, VLAN, OSPF y BGP, resiliencia y presupuesto.</p>
       </div>
 
       <div class="callout">
         <strong>Método de cálculo:</strong> <code>tráfico de cada servicio = cantidad simultánea × consumo unitario</code>.
         Se suman los servicios que viajan por la WAN (Internet sale localmente), se agrega un <strong>30 % de margen de crecimiento</strong>
-        y se redondea al enlace comercial siguiente. Por gabinete de paso a nivel: <code>0,065 Mbps</code> OT + <code>0,035 Mbps</code> gestión + <code>4 Mbps</code> video en ráfaga (10 % simultáneo = 20 gabinetes).
+        y se contrata la velocidad estándar inmediatamente superior. Por gabinete de paso a nivel: <code>0,065 Mbps</code> OT + <code>0,035 Mbps</code> gestión, y <code>4 Mbps</code> de video solo ante un evento (se dimensiona una cámara transmitiendo por estación: 4 de los 37 cercanos).
       </div>
 
       <div class="table-card">
         <div class="table-title">
-          <h3>Tabla 5.1 · Enlaces recomendados por sede</h3>
+          <h3>Tabla 6.1 · Enlaces que llegan a cada sede</h3>
           <span>Incluye los 37 PaN &lt;5 km sumados al MPLS de su estación</span>
         </div>
         <div class="table-wrap">
@@ -297,22 +314,22 @@
               <tr><td><strong>San Pedro</strong> (+8 PaN)</td><td class="num">32,6</td><td><strong>50 Mbps</strong></td><td class="num">17,0</td><td>20 Mbps</td><td class="num">15,6</td><td>20 Mbps</td></tr>
               <tr><td><strong>San Nicolás</strong> (+11 PaN)</td><td class="num">44,2</td><td><strong>50 Mbps</strong></td><td class="num">23,4</td><td>30 Mbps</td><td class="num">27,3</td><td>30 Mbps</td></tr>
               <tr><td><strong>Rosario</strong> (+12 PaN)</td><td class="num">83,8</td><td><strong>100 Mbps</strong></td><td class="num">52,6</td><td>100 Mbps</td><td class="num">78,0</td><td>100 Mbps</td></tr>
-              <tr class="total-row"><td>CCO Retiro</td><td class="num">194,7</td><td>200 Mbps</td><td class="num">111,5</td><td>200 Mbps (otro prov.)</td><td class="num">136,5</td><td>200 Mbps*</td></tr>
+              <tr class="total-row"><td>CCO Retiro</td><td class="num">194,7</td><td>200 Mbps</td><td class="num">111,5</td><td>200 Mbps</td><td class="num">136,5</td><td>200 Mbps</td></tr>
             </tbody>
           </table>
         </div>
       </div>
       <p class="table-note">
-        * Los 156 pasos a nivel restantes llegan por 5G o Internet fijo al concentrador VPN del CCO con <code>103,5 Mbps (+30 %)</code>, por lo que se recomienda un acceso dedicado de <strong>200 Mbps</strong> en el CCO separado del Internet de usuarios. Durante una caída del enlace principal se cortan las cámaras en vivo (siguen grabando localmente) y por el respaldo IPSec solo viaja lo crítico (OT, voz, datos IT y gestión).
+        <strong>4 · Internet dedicado para pasos a nivel (solo Retiro y Rosario):</strong> recibe los túneles VPN de los 156 pasos a nivel lejanos, <code>103,5 Mbps (+30 %)</code>; se contratan <strong>200 Mbps</strong> en cada uno. En Retiro se usa todos los días; en Rosario, solo si Retiro no está. Con este cuarto enlace, Retiro y Rosario suman cuatro accesos; las sedes menores, tres; cada paso a nivel, dos. El respaldo es siempre de otro proveedor que el MPLS: si cae el MPLS viaja solo lo crítico (OT, voz, datos IT, gestión y clips de evento) y el video en vivo sigue grabándose en el NVR.
       </p>
 
       <details class="more">
-        <summary>Detalle del cálculo por servicio <small>Tabla 5</small></summary>
+        <summary>Detalle del cálculo por servicio <small>Tabla 6</small></summary>
         <div class="more-body">
       <div class="table-card">
         <div class="table-title">
-          <h3>Tabla 5 · Tráfico WAN por sede y pasos a nivel (Mbps)</h3>
-          <span>Sin doble conteo entre estaciones y 193 PaN</span>
+          <h3>Tabla 6 · Tráfico WAN por sede (Mbps)</h3>
+          <span>Solo los 37 pasos a nivel cercanos viajan por el MPLS de su estación</span>
         </div>
         <div class="table-wrap">
           <table>
@@ -324,8 +341,8 @@
               <tr><td><strong>San Pedro</strong></td><td class="num">4,8</td><td class="num">0,5</td><td class="num">8</td><td class="num">5</td><td class="num">2</td><td class="num">20,3</td><td class="num"><strong>26,4</strong></td></tr>
               <tr><td><strong>San Nicolás</strong></td><td class="num">8</td><td class="num">0,9</td><td class="num">12</td><td class="num">6</td><td class="num">2</td><td class="num">28,9</td><td class="num"><strong>37,6</strong></td></tr>
               <tr><td><strong>Rosario</strong></td><td class="num">24</td><td class="num">2,2</td><td class="num">20</td><td class="num">10</td><td class="num">3</td><td class="num">59,2</td><td class="num"><strong>77,0</strong></td></tr>
-              <tr><td><strong>Pasos a nivel (×193)</strong></td><td class="num">0</td><td class="num">0</td><td class="num">80</td><td class="num">12,5</td><td class="num">6,8</td><td class="num">99,3</td><td class="num"><strong>129,1</strong></td></tr>
-              <tr class="total-row"><td>CCO Retiro (suma WAN)</td><td class="num">42,8</td><td class="num">4,3</td><td class="num">128</td><td class="num">38,5</td><td class="num">15,8</td><td class="num">229,4</td><td class="num">298,2</td></tr>
+              <tr><td><strong>Pasos a nivel cercanos (×37)</strong></td><td class="num">0</td><td class="num">0</td><td class="num">16</td><td class="num">2,4</td><td class="num">1,3</td><td class="num">19,7</td><td class="num"><strong>25,6</strong></td></tr>
+              <tr class="total-row"><td>CCO Retiro (recibe todo lo anterior)</td><td class="num"></td><td class="num"></td><td class="num"></td><td class="num"></td><td class="num"></td><td class="num">149,8</td><td class="num">194,8 → 200</td></tr>
             </tbody>
           </table>
         </div>
@@ -336,7 +353,7 @@
 
 
       <details class="more">
-        <summary>Topología física y tecnologías <small>Figura 1 y Tabla 6</small></summary>
+        <summary>Topología física y tecnologías <small>Figura 1 y sección 7</small></summary>
         <div class="more-body">
       <div class="grid-2">
         <div class="fig-card">
@@ -345,14 +362,14 @@
             <span class="fig-zoom-hint">Ampliar figura</span>
           </div>
           <div class="fig-caption">
-            <strong>Figura 1 · Topología física propuesta (Sección 7.1)</strong>
-            Estrella con el CCO Retiro como núcleo: línea continua = enlace principal MPLS; línea punteada = respaldo por Internet con VPN IPSec gestionada por SD-WAN en todas las sedes.
+            <strong>Figura 1 · Topología física (Sección 8.1)</strong>
+            Estrella doble: Retiro es el centro principal y Rosario el secundario, que toma su lugar si Retiro desaparece. Línea continua = MPLS; punteada = respaldo por Internet de otro proveedor con VPN IPsec gestionada por SD-WAN. (La figura todavía muestra los talleres de Rosario.)
           </div>
         </div>
 
         <div class="table-card">
           <div class="table-title">
-            <h3>Tabla 6 · Tecnologías consideradas (nivel informativo)</h3>
+            <h3>Sección 7 · Tecnologías consideradas (nivel informativo)</h3>
             <span>Criterios técnicos</span>
           </div>
           <div class="table-wrap">
@@ -375,25 +392,26 @@
       </details>
 
       <details class="more">
-        <summary>VLANs, direccionamiento y áreas OSPF <small>Tablas 7.2 y 7.3</small></summary>
+        <summary>VLAN, direccionamiento y enrutamiento <small>Secciones 8.2 y 8.3</small></summary>
         <div class="more-body">
       <div class="grid-2">
         <div class="table-card">
           <div class="table-title">
-            <h3>Tabla 7.2 · Topología lógica (6 VLANs por sede)</h3>
+            <h3>8.2 · Topología lógica (6 VLAN por sede + 41)</h3>
             <span>Aislamiento y QoS</span>
           </div>
           <div class="table-wrap">
             <table>
               <thead><tr><th>VLAN</th><th>Uso</th><th>Prioridad</th><th>DSCP</th><th>Cola WAN</th></tr></thead>
               <tbody>
-                <tr><td><code>10</code></td><td>Datos IT (venta de pasajes, ERP, correo)</td><td>Media</td><td>AF21</td><td>Ponderada 20 %</td></tr>
-                <tr><td><code>20</code></td><td>Voz (VoIP de despacho y administrativa)</td><td>Alta</td><td>EF (señal. CS3)</td><td>Estricta 10 %</td></tr>
-                <tr><td><code>30</code></td><td>Video CCTV</td><td>Media</td><td>AF41 clips / AF42 en vivo</td><td>Ponderada 35 %</td></tr>
-                <tr><td><code>40</code></td><td>Datos OT (señalización, sensores, SCADA)</td><td><strong>Crítica</strong></td><td>CS5</td><td>Estricta 20 %</td></tr>
-                <tr><td><code>41</code></td><td>Tránsito OT-PaN al firewall (solo sedes con pasos a nivel)</td><td><strong>Crítica</strong></td><td>CS5</td><td>Estricta (con la 40)</td></tr>
-                <tr><td><code>50</code></td><td>Wi-Fi e Internet</td><td>Best effort</td><td>DF</td><td>Sale local</td></tr>
-                <tr><td><code>99</code></td><td>Gestión de equipos</td><td>Media</td><td>CS2</td><td>Ponderada, mínimo 5 %</td></tr>
+                <tr><td><code>10</code></td><td>Datos IT (venta de pasajes, ERP, correo)</td><td>Media</td><td>AF21 (18)</td><td>Ponderada 20 %</td></tr>
+                <tr><td><code>20</code></td><td>Voz (VoIP de despacho y administrativa)</td><td>Alta</td><td>EF (46); señal. CS3 (24)</td><td>Estricta nivel 2, tope 10 %</td></tr>
+                <tr><td><code>30</code></td><td>Video CCTV</td><td>Media</td><td>AF41 (34) clips / AF42 (36) en vivo</td><td>Ponderada 35 %</td></tr>
+                <tr><td><code>40</code></td><td>Datos OT (señalización, sensores, SCADA)</td><td><strong>Crítica</strong></td><td>CS5 (40)</td><td>Estricta nivel 1, tope 20 %</td></tr>
+                <tr><td><code>41</code></td><td>Tránsito OT-PaN al firewall (solo sedes con pasos a nivel)</td><td><strong>Crítica</strong></td><td>CS5 (40)</td><td>Misma cola que la 40</td></tr>
+                <tr><td><code>50</code></td><td>Wi-Fi e Internet</td><td>Best effort</td><td>DF (0)</td><td>No usa la WAN: sale por el Internet local</td></tr>
+                <tr><td><code>99</code></td><td>Gestión de equipos (SNMP, NetFlow, syslog)</td><td>Media</td><td>CS2 (16)</td><td>Ponderada, mínimo 5 %</td></tr>
+                <tr><td>—</td><td>Control de red (OSPF, BGP, IKE)</td><td>—</td><td>CS6 (48)</td><td>Ponderada 5 %</td></tr>
               </tbody>
             </table>
           </div>
@@ -401,7 +419,7 @@
 
         <div class="table-card">
           <div class="table-title">
-            <h3>Tabla 7.3 · Direccionamiento IP y áreas OSPF</h3>
+            <h3>8.3 · Direccionamiento IP y áreas OSPF</h3>
             <span>Regla <code>10.S.V.0/24</code>, gateway <code>.1</code> en el FortiGate</span>
           </div>
           <div class="table-wrap">
@@ -412,14 +430,140 @@
                 <tr><td><strong>Campana</strong></td><td><code>10.20.0.0/16</code></td><td class="num"><code>1</code></td></tr>
                 <tr><td><strong>San Pedro</strong></td><td><code>10.30.0.0/16</code></td><td class="num"><code>2</code></td></tr>
                 <tr><td><strong>San Nicolás</strong></td><td><code>10.40.0.0/16</code></td><td class="num"><code>3</code></td></tr>
-                <tr><td><strong>Rosario</strong></td><td><code>10.50.0.0/16</code></td><td class="num"><code>4</code> (5 para Talleres)</td></tr>
-                <tr><td><strong>Loopbacks</strong></td><td><code>10.255.0.S/32</code> (router-ID y origen de los túneles; Retiro <code>.10</code>/<code>.11</code>, Talleres <code>.51</code>)</td><td class="num">Publicadas por eBGP</td></tr>
-                <tr><td><strong>Enlaces CE–PE MPLS</strong></td><td><code>172.16.0.0/24</code> en <code>/30</code>: Retiro <code>.0</code>, Campana <code>.4</code>, San Pedro <code>.8</code>, San Nicolás <code>.12</code>, Rosario <code>.16</code>, Talleres <code>.20</code>, Retiro R2 <code>.24</code></td><td class="num">eBGP</td></tr>
-                <tr><td><strong>Túneles SD-WAN</strong></td><td><code>172.17.1.0/24</code> sobre MPLS y <code>172.17.2.0/24</code> IPSec sobre Internet; hub <code>.1</code>, sede <code>.S</code></td><td class="num"><code>0</code></td></tr>
-                <tr><td><strong>Pasos a nivel OT</strong></td><td><code>10.60.0.0/16</code>, un <code>/28</code> por paso a nivel; los cercanos a una estación usan <code>10.60.S.0/24</code> (Campana <code>10.60.20</code>, San Pedro <code>10.60.30</code>, San Nicolás <code>10.60.40</code>); los 156 con router propio y VPN usan <code>10.60.128.0/20</code></td><td class="num">Zona OT-PaN del firewall de su sede</td></tr>
+                <tr><td><strong>Rosario</strong></td><td><code>10.50.0.0/16</code></td><td class="num"><code>4</code></td></tr>
+                <tr><td><strong>Loopbacks</strong></td><td><code>10.255.0.S/32</code> (router-ID y origen de los túneles; el clúster de Retiro usa <code>.10</code>)</td><td class="num">Publicadas por eBGP</td></tr>
+                <tr><td><strong>Enlaces CE–PE MPLS</strong></td><td><code>172.16.0.0/24</code> en <code>/30</code>: Retiro <code>.0</code>, Campana <code>.4</code>, San Pedro <code>.8</code>, San Nicolás <code>.12</code>, Rosario <code>.16</code>; PE del operador <code>.1</code>, nuestro router <code>.2</code></td><td class="num">eBGP · AS privado por sede (65010 a 65050)</td></tr>
+                <tr><td><strong>Túneles SD-WAN</strong></td><td>Hub Retiro: <code>172.17.1.0/24</code> sobre MPLS (costo 10) y <code>172.17.2.0/24</code> IPsec sobre Internet (costo 100); hub <code>.1</code>, sede <code>.S</code>. Hub Rosario: <code>172.17.3.0/24</code> (costo 200) y <code>172.17.4.0/24</code> (costo 1000)</td><td class="num"><code>0</code></td></tr>
+                <tr><td><strong>Pasos a nivel OT</strong></td><td><code>10.60.0.0/16</code>, un <code>/28</code> por paso a nivel; los cercanos a una estación usan <code>10.60.S.0/24</code> (Campana <code>10.60.20</code>, San Pedro <code>10.60.30</code>, San Nicolás <code>10.60.40</code>, Rosario <code>10.60.50</code>), con <code>10.60.S.240/28</code> de tránsito (VLAN 41); los 156 con router propio y VPN usan <code>10.60.128.0/20</code></td><td class="num">Zona OT-PaN del firewall de su sede</td></tr>
               </tbody>
             </table>
           </div>
+        </div>
+      </div>
+        </div>
+      </details>
+
+      <details class="more">
+        <summary>Data center, LAN de Retiro y Rosario <small>Secciones 8.4, 8.5.1 y 8.5.2</small></summary>
+        <div class="more-body">
+      <div class="callout">
+        <strong>8.4 · Servicios del data center:</strong> Retiro concentra el CCO y el data center con los servicios que usan todas las sedes: SCADA central, central telefónica, grabación de video, venta de pasajes, ERP y servicios de red. Es el punto más protegido: servidores críticos duplicados, equipos de red en par y dos accesos de proveedores distintos. Si cae el MPLS, el SD-WAN pasa al respaldo con lo crítico y los clips de evento; las cámaras siguen grabando localmente.
+      </div>
+      <div class="grid-2">
+        <div class="table-card">
+          <div class="table-title">
+            <h3>8.5.1 · CCO Retiro</h3>
+            <span>Cuatro accesos de 200 Mbps</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Equipo</th><th>Función</th></tr></thead>
+              <tbody>
+                <tr><td><strong>FortiGate 200G (2, en clúster)</strong></td><td>Firewall, SD-WAN, VPN y hub principal; un solo router con un único MPLS. Si falla el activo, el otro toma su lugar en 1 o 2 s. Usa hasta 800 Mbps (soporta 6 Gbps) y cierra 164 túneles de 2.000.</td></tr>
+                <tr><td><strong>FortiSwitch 108F de borde (2)</strong></td><td>Reparten cada acceso a los dos FortiGate.</td></tr>
+                <tr><td><strong>Core L3 FortiSwitch 1024E (2)</strong></td><td>IT, voz, video y gestión; servidores a 10 Gbps. OT y Wi-Fi pasan por el FortiGate.</td></tr>
+                <tr><td><strong>FortiSwitch 148F-FPOE (5)</strong></td><td>160 teléfonos, 24 cámaras, 10 AP, 8 puestos del CCO y videowall; 1.612 W de 3.700 W (44 %).</td></tr>
+                <tr><td><strong>Gabinetes de andén IP65 (2)</strong></td><td>GLC-G6310PF-8-12 para las 16 cámaras del andén, por OM3 (extremo a ~290 m).</td></tr>
+                <tr><td><strong>Servidores SCADA (2)</strong></td><td>Activo y en espera; la copia de reserva está en Rosario.</td></tr>
+                <tr><td><strong>Virtualización (2) y NAS</strong></td><td>Venta de pasajes, ERP, correo, central telefónica, DNS, DHCP, AD y monitoreo.</td></tr>
+                <tr><td><strong>Grabación (1)</strong></td><td>40 cámaras 30 días (25,9 TB) y clips de pasos a nivel; 36 TB útiles en RAID 6.</td></tr>
+                <tr><td><strong>Gateway de radio y videowall</strong></td><td>Radio maquinista–CCO a VoIP; cámaras, SCADA y estado de la red.</td></tr>
+                <tr><td><strong>UPS 10 kVA (2) y 3 racks 45U</strong></td><td>Cada UPS sola soporta los ~5,8 kW de la sala.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="table-card">
+          <div class="table-title">
+            <h3>8.5.2 · Rosario, terminal y sitio de respaldo</h3>
+            <span>MPLS, respaldo e Internet local de 100 Mbps + dedicado de 200</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Equipo</th><th>Función</th></tr></thead>
+              <tbody>
+                <tr><td><strong>FortiGate 80F (1)</strong></td><td>Firewall, SD-WAN, VPN y hub secundario; zona OT-PaN. Usa hasta 500 Mbps (soporta ~900).</td></tr>
+                <tr><td><strong>Switch capa 3 (1)</strong></td><td>Núcleo para IT, voz y video; el OT (VLAN 40 y 41) pasa por el FortiGate.</td></tr>
+                <tr><td><strong>FortiSwitch 148F-FPOE (3)</strong></td><td>100 teléfonos, 22 cámaras y 6 AP; 1.094 W de 2.220 W (49 %).</td></tr>
+                <tr><td><strong>Copia de reserva del SCADA</strong></td><td>Apagada, con la base replicada desde Retiro; se enciende a mano si cae Retiro.</td></tr>
+                <tr><td><strong>Central telefónica secundaria y 2 puestos</strong></td><td>Permiten seguir operando desde Rosario en contingencia.</td></tr>
+                <tr><td><strong>Gabinete de andén IP65 (1)</strong></td><td>8 cámaras del andén (135–220 m), por OM3.</td></tr>
+                <tr><td><strong>NVR (1)</strong></td><td>30 cámaras 30 días (~19,4 TB).</td></tr>
+                <tr><td><strong>Agregación OT GLC-G6328P-24</strong></td><td>12 pasos a nivel por fibra monomodo (<code>10.60.50.0/24</code>), un GLC-MC-006 por cruce; si se corta la fibra, cada uno sigue por 5G.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+        </div>
+      </details>
+
+      <details class="more">
+        <summary>Resiliencia y continuidad <small>Sección 8.6 · probala en la simulación 5</small></summary>
+        <div class="more-body">
+      <div class="callout info">
+        <strong>Principio:</strong> ninguna falla deja sin protección un paso a nivel ni aísla una sede. El controlador de barreras SIL es el único que acciona barrera, luces y campana; el computador de borde solo lee su estado. Hay un solo SCADA funcionando, en Retiro.
+      </div>
+      <div class="table-card">
+        <div class="table-title">
+          <h3>8.6 · Escenarios de falla</h3>
+          <button class="btn btn-sm btn-primary" type="button" onclick="showSection('en-vivo')">Ver en la simulación 5</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Escenario</th><th>Qué se pierde</th><th>Cómo se resuelve</th></tr></thead>
+            <tbody>
+              <tr><td><strong>1. Se corta el MPLS de una sede</strong></td><td>Solo el video en vivo de esa sede, que sigue grabando en su NVR</td><td>SD-WAN pasa al túnel IPsec sobre el Internet de otro proveedor; OSPF cambia de costo 10 a 100. Viajan OT, voz, datos IT, gestión y clips de evento. Los pasos a nivel con fibra tienen además su 5G.</td></tr>
+              <tr><td><strong>2. Falla un equipo de red o un servidor de Retiro</strong></td><td>Nada</td><td>FortiGate en clúster, núcleo y servidores críticos duplicados y accesos de proveedores distintos: su par toma el control.</td></tr>
+              <tr><td><strong>3. Falla el concentrador VPN o el Internet dedicado del CCO</strong></td><td>La visibilidad de los 156 pasos a nivel A4 mientras cambian de destino</td><td>Cada router de paso a nivel tiene un segundo destino de VPN: el FortiGate de Rosario, por su Internet dedicado.</td></tr>
+              <tr><td><strong>4. Cae el data center de Retiro completo</strong></td><td>Videowall, video en vivo y servicios administrativos hasta que vuelva Retiro</td><td>Rosario pasa a ser el centro de la estrella: OSPF lleva los túneles a Rosario (costo 200 y 1000), se prende a mano la copia del SCADA y la operación sigue desde sus puestos. Recuperación de 15 a 30 minutos; llegan ~59 Mbps por su MPLS y hasta 103,5 Mbps por su Internet dedicado.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+        </div>
+      </details>
+
+      <details class="more">
+        <summary>Presupuesto de materiales y decisiones de costo <small>Secciones 9 y 11</small></summary>
+        <div class="more-body">
+      <div class="table-card">
+        <div class="table-title">
+          <h3>9 · Materiales por sede (USD, Tech One 13/11/2026)</h3>
+          <span>Redondeado a 50; entre paréntesis, metros</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Material</th><th class="num">Retiro</th><th class="num">Campana</th><th class="num">San Pedro</th><th class="num">San Nicolás</th><th class="num">Rosario</th></tr></thead>
+            <tbody>
+              <tr><td>Fibra SM armada GLC-ARMSM-24 (-48 en Rosario)</td><td class="num">—</td><td class="num">6.900 (5.500)</td><td class="num">9.400 (7.500)</td><td class="num">12.500 (10.000)</td><td class="num">18.700 (11.000)</td></tr>
+              <tr><td>Accesorios SM (cierres, cajas, bandejas, pigtails, patch cords)</td><td class="num">—</td><td class="num">950</td><td class="num">1.250</td><td class="num">1.700</td><td class="num">2.350</td></tr>
+              <tr><td>Accesorios OM3</td><td class="num">350</td><td class="num">200</td><td class="num">200</td><td class="num">200</td><td class="num">200</td></tr>
+              <tr><td>UTP interior (Cat 6A en Retiro, Cat 6 en el resto)</td><td class="num">9.850 (9.000)</td><td class="num">1.600 (1.800)</td><td class="num">1.300 (1.500)</td><td class="num">1.850 (2.100)</td><td class="num">4.450 (4.900)</td></tr>
+              <tr><td>UTP Cat 6 exterior CE-1424</td><td class="num">1.600 (1.800)</td><td class="num">550 (600)</td><td class="num">550 (600)</td><td class="num">800 (900)</td><td class="num">1.350 (1.500)</td></tr>
+              <tr><td>Patch panels, jacks, patch cords y face plates</td><td class="num">1.750</td><td class="num">300</td><td class="num">250</td><td class="num">400</td><td class="num">950</td></tr>
+              <tr><td>Racks con organizadores, ventilación y canal de tensión</td><td class="num">4.150</td><td class="num">850</td><td class="num">850</td><td class="num">850</td><td class="num">1.300</td></tr>
+              <tr class="total-row"><td>Total por sede</td><td class="num">17.700</td><td class="num">11.350</td><td class="num">13.800</td><td class="num">18.300</td><td class="num">29.300</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <p class="table-note">Uso general (OM3 GLC-RISER-OM3-6 y herramientas): USD 800. <strong>Total de materiales: USD 91.250.</strong> Equipamiento activo de Tech One aparte: USD 6.050. Fortinet, NVR, cámaras, teléfonos, UPS, servidores y mano de obra se cotizan con otro proveedor; los gabinetes de los pasos a nivel se presupuestan aparte (USD 2.782.046).</p>
+      <div class="table-card">
+        <div class="table-title">
+          <h3>11 · Decisiones que pueden bajar el costo</h3>
+          <span>No cambian el diseño base; requieren acuerdo del grupo</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Decisión</th><th>Qué se ahorra</th><th>A cambio</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Respaldo e Internet local en un mismo acceso</strong></td><td>Un contrato menos por sede</td><td>Si cae el MPLS, lo crítico y la navegación comparten ese acceso; la QoS recorta la navegación</td></tr>
+              <tr><td><strong>San Pedro solo con 4G/5G de doble chip</strong></td><td>Las dos torres de ~30 m</td><td>Capacidad variable y sin garantía para los 20 Mbps críticos</td></tr>
+              <tr><td><strong>Retiro con un solo Internet</strong></td><td>Dos de sus cuatro contratos</td><td>Punto único de falla para el respaldo, los 156 pasos a nivel y la navegación</td></tr>
+              <tr><td><strong>Licencias de seguridad aparte</strong></td><td>Los paquetes de varios años encarecen cada firewall</td><td>Sin soporte ni actualizaciones de amenazas, el firewall pierde protección</td></tr>
+            </tbody>
+          </table>
         </div>
       </div>
         </div>
@@ -429,7 +573,7 @@
         <summary>Fuentes de esta sección</summary>
         <div class="more-body">
         <ul class="sources-list">
-          <li>Documento interno: <strong>SmartRail_Red_WAN.pdf</strong> — Secciones 5, 5.1, 6, 7.1, 7.2 y 7.3 (pp. 2–4), y Sección 5.1 OT (p. 30).</li>
+          <li>Documento del Drive, pestaña <strong>«Versión condensada»</strong> — Secciones 6 a 11.</li>
           <li>Figura extraída del PDF: <code>topologia-fisica.png</code> (página 4 del documento).</li>
           <li>Material de cátedra <strong>TA048 Redes (REDES-VOLPI)</strong> — Criterios de OSPF por áreas, eBGP en borde, VLANs y QoS.</li>
         </ul>
@@ -444,7 +588,7 @@
   <section id="sec-diagnostico" class="page-section">
     <div class="container">
       <div class="section-header">
-        <p class="eyebrow">Sección 8 y 9 · Relevamiento Remoto</p>
+        <p class="eyebrow">Sección 5 · Relevamiento remoto</p>
           <h1>Diagnóstico de conectividad</h1>
           <p>Datos oficiales de ENACOM, nodos REFEFO de ARSAT, relevamiento en OpenStreetMap e infraestructura interna de cada estación.</p>
       </div>
@@ -542,7 +686,7 @@
 
         <div id="sede-rosario" class="sede-panel card">
           <div class="panel-head">
-            <h3>Rosario Norte — Terminal y Talleres</h3>
+            <h3>Rosario Norte — Terminal y sitio de respaldo del CCO</h3>
             <span class="badge b-ok">2 nodos REFEFO</span>
           </div>
           <div class="kpi-grid">
@@ -568,10 +712,10 @@
         <div class="card">
           <h3>Implicancias para la red interna de estaciones</h3>
           <ul class="clean">
-            <li><strong>Gabinete por andén:</strong> en Campana y Rosario el andén supera los 100 m desde el edificio; un switch intermedio conectado por fibra multimodo deja todas las cámaras a &lt;90 m (UTP PoE).</li>
-            <li><strong>Pasos a nivel cercanos:</strong> los de &lt;550 m llegan con fibra multimodo a 1 Gbps; más lejanos usan monomodo.</li>
+            <li><strong>Gabinete por andén en las cinco sedes:</strong> con un 15–20 % de recorrido real, todos los extremos de andén superan los 90 m del UTP; se usa un gabinete IP65 con switch PoE+ unido por fibra multimodo OM3.</li>
+            <li><strong>Pasos a nivel cercanos:</strong> los 37 superan los 550 m de la multimodo y llegan con fibra monomodo armada (hasta 5 km) al switch de agregación OT de su estación.</li>
             <li><strong>Cámaras vs. borrador:</strong> con 1 cámara cada 50 m, Campana necesita ~10 solo en andenes (el borrador estimaba 8).</li>
-            <li><strong>Servicio actual:</strong> 1 tren/día por sentido (Retiro 19:55 → Rosario 3:29; vuelta 4:48 → 12:22).</li>
+            <li><strong>Servicio actual:</strong> 1 tren/día por sentido (Retiro 19:55 → Rosario 3:29; vuelta 4:48 → 12:22); el ancho de banda lo marcan el video en vivo y la telemetría OT.</li>
           </ul>
         </div>
       </div>
@@ -737,7 +881,7 @@
         <div class="table-card">
           <div class="table-title">
             <h3>Flujos de datos y tráfico por gabinete</h3>
-            <span>Subida por gabinete: ~6,6 Mbps (+15% IP/VPN, +40% margen)</span>
+            <span>~0,1 Mbps continuos y ráfagas de 4 Mbps ante un evento</span>
           </div>
           <div class="table-wrap">
             <table>
@@ -748,7 +892,7 @@
                 <tr><td>Reserva para nuevos sensores</td><td>Continuo</td><td class="num">50 kbps</td></tr>
                 <tr><td>Gestión, hora (NTP), registros y alarmas</td><td>Continuo</td><td class="num">35 kbps</td></tr>
                 <tr class="total-row"><td>Subtotal continuo por gabinete</td><td></td><td class="num">0,1 Mbps</td></tr>
-                <tr><td>Video cámara IP (clip evento / vivo a pedido H.265 1080p)</td><td>Ráfaga (10% sim.)</td><td class="num">4 Mbps</td></tr>
+                <tr><td>Video cámara IP (clip evento / vivo a pedido H.265 1080p)</td><td>Solo ante un evento</td><td class="num">4 Mbps</td></tr>
               </tbody>
             </table>
           </div>
@@ -776,7 +920,7 @@
       </details>
 
       <details class="more">
-        <summary>Costos CAPEX y OPEX <small>USD 2,87 M + USD 296.579/año</small></summary>
+        <summary>Costos CAPEX y OPEX <small>USD 2,78 M + USD 287.875/año</small></summary>
         <div class="more-body">
       <div class="grid-2">
         <div class="table-card">
@@ -788,14 +932,14 @@
             <table>
               <thead><tr><th>Concepto</th><th class="num">Cant.</th><th class="num">Unitario</th><th class="num">Total USD</th></tr></thead>
               <tbody>
-                <tr><td>Gabinete de borde completo (9 ítems)</td><td class="num">193</td><td class="num">9.800</td><td class="num">1.891.400</td></tr>
+                <tr><td>Gabinete de borde completo (9 ítems)</td><td class="num">193</td><td class="num">9.390</td><td class="num">1.812.270</td></tr>
                 <tr><td>Fibra monomodo A1 (hasta 5 km de sedes)</td><td class="num">~31 km</td><td class="num">12.000</td><td class="num">372.000</td></tr>
                 <tr><td>Energía solar p/ gabinetes sin red (20 %)</td><td class="num">39</td><td class="num">3.000</td><td class="num">117.000</td></tr>
                 <tr><td>Cluster VPN redundante + plataforma CCO</td><td class="num">1</td><td class="num">60.000</td><td class="num">60.000</td></tr>
                 <tr><td>Ingeniería y relevamiento de sitios</td><td class="num">193</td><td class="num">300</td><td class="num">57.900</td></tr>
-                <tr><td>Subtotal</td><td class="num"></td><td class="num"></td><td class="num">2.498.300</td></tr>
-                <tr><td>Contingencia (15 %)</td><td class="num"></td><td class="num"></td><td class="num">374.745</td></tr>
-                <tr class="total-row"><td>Total CAPEX</td><td class="num"></td><td class="num"></td><td class="num">2.873.045</td></tr>
+                <tr><td>Subtotal</td><td class="num"></td><td class="num"></td><td class="num">2.419.170</td></tr>
+                <tr><td>Contingencia (15 %)</td><td class="num"></td><td class="num"></td><td class="num">362.876</td></tr>
+                <tr class="total-row"><td>Total CAPEX</td><td class="num"></td><td class="num"></td><td class="num">2.782.046</td></tr>
               </tbody>
             </table>
           </div>
@@ -803,8 +947,8 @@
 
         <div class="table-card">
           <div class="table-title">
-            <h3>Detalle gabinete (USD 9.800) y OPEX anual (USD 296.579)</h3>
-            <span>Resumen 3 años: USD 3.762.782 (~USD 19.500/PaN)</span>
+            <h3>Detalle gabinete (USD 9.390) y OPEX anual (USD 287.875)</h3>
+            <span>Resumen 3 años: USD 3.645.671 (~USD 18.900/PaN)</span>
           </div>
           <div class="table-wrap">
             <table>
@@ -812,14 +956,14 @@
               <tbody>
                 <tr><td>Computador de borde industrial (-40 a +70 °C)</td><td class="num">1.200</td></tr>
                 <tr><td>Router 5G industrial dual-SIM (ref. Teltonika RUTX50)</td><td class="num">600</td></tr>
-                <tr><td>Switch industrial 8× PoE+ y 2× SFP</td><td class="num">500</td></tr>
+                <tr><td>Switch GLC-G6310PF-8-12 (8 PoE+ y 1 SFP)</td><td class="num">90</td></tr>
                 <tr><td>Cámara IP con analítica</td><td class="num">700</td></tr>
                 <tr><td>Gateway LoRaWAN exterior + 4 sensores de vía</td><td class="num">1.700</td></tr>
                 <tr><td>Gabinete IP66 climatizado, GPS, baterías 24 V e instalación</td><td class="num">5.100</td></tr>
-                <tr class="total-row"><td>Total por gabinete instalado</td><td class="num">9.800</td></tr>
+                <tr class="total-row"><td>Total por gabinete instalado</td><td class="num">9.390</td></tr>
                 <tr><td>OPEX anual: datos 5G (156×$30 + 37×$5/mes)</td><td class="num">58.380/año</td></tr>
-                <tr><td>OPEX anual: mant. equipos (8%), fibra ($500/km), licencias, repuestos</td><td class="num">238.199/año</td></tr>
-                <tr class="total-row"><td>Total a 3 años (CAPEX + 3 × OPEX)</td><td class="num">3.762.782</td></tr>
+                <tr><td>OPEX anual: mant. equipos (8%), fibra ($500/km), licencias, repuestos</td><td class="num">229.495/año</td></tr>
+                <tr class="total-row"><td>Total a 3 años (CAPEX + 3 × OPEX)</td><td class="num">3.645.671</td></tr>
               </tbody>
             </table>
           </div>
@@ -887,7 +1031,7 @@
   <section id="sec-planificacion" class="page-section">
     <div class="container">
       <div class="section-header">
-        <p class="eyebrow">Planificación del TP · Páginas 12–15</p>
+        <p class="eyebrow">Planificación del TP · Estado al 26/11/2026</p>
           <h1>Estado del TP y reparto del equipo</h1>
           <p>Matriz completa del índice propuesto del trabajo práctico, pendientes por capítulo y asignación por integrante.</p>
       </div>
@@ -904,26 +1048,25 @@
               <tr><td>1. Descripción general</td><td><span class="badge b-ok">Hecho</span></td><td>—</td><td>—</td></tr>
               <tr><td>2. Justificación</td><td><span class="badge b-ok">Hecho</span></td><td>—</td><td>—</td></tr>
               <tr><td>3. Objetivos</td><td><span class="badge b-ok">Hecho</span></td><td>—</td><td>—</td></tr>
-              <tr><td>4. Alcance</td><td><span class="badge b-warn">Parcial</span></td><td>Actualizar qué entra en el alcance del CAPEX según diagnóstico</td><td><strong>Lázaro</strong></td></tr>
-              <tr><td>4.1 Personas y usuarios</td><td><span class="badge b-warn">Parcial</span></td><td>Columnas de dispositivos</td><td>Cada dueño, su sede</td></tr>
+              <tr><td>4. Alcance</td><td><span class="badge b-ok">Hecho</span></td><td>4.3 Alcance del CAPEX incorporado</td><td><strong>Lázaro</strong></td></tr>
+              <tr><td>4.1 Personas y usuarios</td><td><span class="badge b-ok">Hecho</span></td><td>—</td><td>—</td></tr>
               <tr><td>4.2 Grupos de tráfico</td><td><span class="badge b-ok">Hecho</span></td><td>—</td><td>—</td></tr>
-              <tr><td>5. Diagnóstico (antes 8)</td><td><span class="badge b-warn">Rehacer</span></td><td>Recortar a 1 página: metodología, resumen y hallazgos</td><td><strong>Lázaro</strong></td></tr>
-              <tr><td>6. Dimensionamiento de ancho de banda</td><td><span class="badge b-ok">Hecho</span></td><td>—</td><td>—</td></tr>
+              <tr><td>5. Diagnóstico</td><td><span class="badge b-ok">Hecho</span></td><td>Metodología, resumen por sede y hallazgos</td><td><strong>Lázaro</strong></td></tr>
+              <tr><td>6. Dimensionamiento de ancho de banda</td><td><span class="badge b-warn">Revisar</span></td><td>Aclarar si el OT fijo de Rosario (10 Mbps) incluye talleres; explicitar las 16 cámaras de paso a nivel del Internet dedicado</td><td>—</td></tr>
               <tr><td>6.1 Enlaces por sede</td><td><span class="badge b-ok">Hecho</span></td><td>—</td><td>—</td></tr>
               <tr><td>7. Tecnologías consideradas</td><td><span class="badge b-ok">Hecho</span></td><td>—</td><td>—</td></tr>
-              <tr><td>8.1 Topología física</td><td><span class="badge b-ok">Hecho</span></td><td>Actualizar la figura al final</td><td><strong>Feli</strong></td></tr>
+              <tr><td>8.1 Topología física</td><td><span class="badge b-ok">Hecho</span></td><td>Estrella doble; actualizar la figura (todavía tiene talleres)</td><td><strong>Feli</strong></td></tr>
               <tr><td>8.2 Topología lógica (VLAN)</td><td><span class="badge b-ok">Hecho</span></td><td>Seis VLANs + 41 de tránsito OT-PaN, DSCP y colas (simulación 4, paso 4)</td><td><strong>Facu</strong></td></tr>
               <tr><td>8.3 Direccionamiento y enrutamiento</td><td><span class="badge b-ok">Hecho</span></td><td>Regla /24, pasos a nivel, transporte, ABR y BGP (simulación 4, pasos 4 y 5)</td><td><strong>Facu</strong></td></tr>
-              <tr><td>8.4 Servicios del data center</td><td><span class="badge b-danger">Falta</span></td><td>Todo</td><td><strong>Feli</strong></td></tr>
-              <tr><td>8.5.1 LAN Retiro</td><td><span class="badge b-danger">Falta</span></td><td>Todo</td><td><strong>Feli</strong></td></tr>
-              <tr><td>8.5.2 LAN Rosario</td><td><span class="badge b-danger">Falta</span></td><td>Todo</td><td><strong>Trini</strong></td></tr>
-              <tr><td>8.5.3 LAN sede menor</td><td><span class="badge b-ok">Hecho</span></td><td>LAN tipo, cantidades, PoE, modelos y respaldo de San Pedro (simulación 4)</td><td><strong>Facu</strong></td></tr>
-              <tr><td>8.5.4 Paso a nivel OT/SCADA</td><td><span class="badge b-danger">Falta</span></td><td>Confirmar entrada por puerto ruteado del switch OT + VLAN 41; corregir /29 por /28</td><td><strong>Joa</strong></td></tr>
-              <tr><td>8.6 Resiliencia y continuidad</td><td><span class="badge b-danger">Falta</span></td><td>Todo</td><td><strong>Trini</strong></td></tr>
-              <tr><td>9.1 Presupuesto CAPEX</td><td><span class="badge b-danger">Falta</span></td><td>Todo</td><td><strong>Lázaro</strong></td></tr>
-              <tr><td>9.2 Presupuesto OPEX</td><td><span class="badge b-danger">Falta</span></td><td>Todo</td><td><strong>Lázaro</strong></td></tr>
-              <tr><td>9.3 Costo total a 3 años</td><td><span class="badge b-danger">Falta</span></td><td>Todo</td><td><strong>Lázaro</strong></td></tr>
-              <tr><td>10. Conclusiones</td><td><span class="badge b-warn">Actualizar</span></td><td>Revisar al final</td><td><strong>Joa</strong></td></tr>
+              <tr><td>8.4 Servicios del data center</td><td><span class="badge b-ok">Hecho</span></td><td>La figura todavía muestra talleres en Rosario</td><td><strong>Feli</strong></td></tr>
+              <tr><td>8.5.1 LAN Retiro</td><td><span class="badge b-ok">Hecho</span></td><td>Figura: routers WAN en par (hoy es clúster con un solo MPLS), talleres y Rosario sin Internet dedicado</td><td><strong>Feli</strong></td></tr>
+              <tr><td>8.5.2 LAN Rosario</td><td><span class="badge b-ok">Hecho</span></td><td>Figura: quitar la rama Talleres, sumar Internet dedicado y equipos de respaldo</td><td><strong>Trini</strong></td></tr>
+              <tr><td>8.5.3 LAN sede menor</td><td><span class="badge b-ok">Hecho</span></td><td>Aclarar qué puerto del FortiGate 80F se usa como tercer WAN</td><td><strong>Facu</strong></td></tr>
+              <tr><td>8.5.4 Paso a nivel OT/SCADA</td><td><span class="badge b-ok">Hecho</span></td><td>Puerto ruteado del switch OT, /28 y zona OT-PaN según IEC 62443</td><td><strong>Joa</strong></td></tr>
+              <tr><td>8.6 Resiliencia y continuidad</td><td><span class="badge b-ok">Hecho</span></td><td>Cuatro escenarios y Rosario como sitio de respaldo (8.6.1)</td><td><strong>Trini</strong></td></tr>
+              <tr><td>9. Presupuesto</td><td><span class="badge b-ok">Hecho</span></td><td>Materiales por sede con Tech One (USD 91.250) y equipamiento activo (USD 6.050); falta cotizar Fortinet, NVR, cámaras, teléfonos, UPS y servidores</td><td><strong>Lázaro</strong></td></tr>
+              <tr><td>10. Conclusiones</td><td><span class="badge b-ok">Hecho</span></td><td>—</td><td><strong>Joa</strong></td></tr>
+              <tr><td>11. Decisiones que pueden bajar el costo</td><td><span class="badge b-warn">Decidir</span></td><td>Las tres primeras cambian la cantidad de accesos: requieren acuerdo del grupo</td><td>Todos</td></tr>
               <tr><td>Anexo A: Relevamiento de estaciones</td><td><span class="badge b-ok">Hecho</span></td><td>Mover ahí la tabla y las imágenes de la sección 8</td><td><strong>Lázaro</strong></td></tr>
               <tr><td>Anexo B: Fuentes</td><td><span class="badge b-ok">Hecho</span></td><td>Unificar las fuentes en una lista</td><td><strong>Joa</strong></td></tr>
             </tbody>
@@ -940,7 +1083,7 @@
         <article class="card">
           <span class="badge b-accent">Secciones 8.5.2, 8.6</span>
           <h3>Trini · Rosario + Resiliencia</h3>
-          <p>LAN de Rosario (talleres, SCADA, 100 tel, 30 cám, gabinete andén, 8 PaN), subredes <code>10.50.V.0/24</code>, 3 escenarios de caída (enlace, equipo Retiro, DC) y 2 slides.</p>
+          <p>LAN de Rosario (sitio de respaldo: copia del SCADA, central secundaria, 2 puestos de operador, 100 tel, 30 cám, gabinete de andén, 12 PaN), subredes <code>10.50.V.0/24</code>, 4 escenarios de caída (MPLS, equipo de Retiro, concentrador VPN y data center) y 2 slides.</p>
         </article>
         <article class="card">
           <span class="badge b-ok">Secciones 8.2, 8.3, 8.5.3 · Simulación 4</span>
@@ -953,12 +1096,12 @@
         <article class="card">
           <span class="badge b-accent">Sección 8.5.4 + Integración</span>
           <h3>Joa · Pasos a nivel OT/SCADA</h3>
-          <p>Diseño tipo PaN aislado (<code>10.60.0.0/16</code>, VLAN OT), fibra multimodo &lt;550 m / monomodo o radio, 20 PaN piloto (3/4/5/8), integración y 4 slides.</p>
+          <p>Paso a nivel tipo aislado (<code>10.60.0.0/16</code>, un <code>/28</code> por cruce, zona OT-PaN), 37 por fibra monomodo a su estación (6/8/11/12, A1) y 156 con router propio y VPN IPsec (A4), integración y 4 slides.</p>
         </article>
         <article class="card">
           <span class="badge b-accent">Secciones 5, 9, Anexo A</span>
           <h3>Lázaro · Diagnóstico y Presupuesto</h3>
-          <p>Recortar diagnóstico a 1 página, mover tabla/imágenes al Anexo A, confirmar 2 tipos de presupuesto y consolidar CAPEX, OPEX y TCO a 3 años (3 slides).</p>
+          <p>Diagnóstico condensado, tabla e imágenes en el Anexo A, presupuesto de materiales por sede (Tech One, 13/11/2026) y decisiones que pueden bajar el costo (3 slides).</p>
         </article>
       </div>
 
@@ -967,7 +1110,7 @@
         <div class="more-body">
         <ul class="sources-list">
           <li>Documento interno: <strong>SmartRail_Red_WAN.pdf</strong> — Índice propuesto y reparto del trabajo (pp. 12–15).</li>
-          <li>Documento de seguimiento del Drive: <strong>Smart Rail – Índice y estado del TP</strong> (30/10/2026).</li>
+          <li>Documento del Drive: pestañas <strong>«Indice y progreso»</strong> y <strong>«Versión condensada»</strong> (26/11/2026).</li>
           <li>Entregables vinculados: <a href="https://claude.ai/artifact/KrenBAkAyYatUSXvUfcgnE" target="_blank" rel="noopener">Presentación de 16 slides</a> y <a href="LEEME.txt" target="_blank" rel="noopener">Guía de uso offline (LEEME.txt)</a>.</li>
         </ul>
         </div>
@@ -986,6 +1129,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=6"></script>
+  <script src="app.js?v=7"></script>
 </body>
 </html>

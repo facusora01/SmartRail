@@ -2,7 +2,8 @@ const SIM_ROUTES = {
   recorrido: 'SmartRail-1-Recorrido.html?v=4',
   'por-dentro': 'SmartRail-2-La-red-por-dentro.html?v=4',
   simulacion: 'SmartRail-3-Simulacion.html?v=4',
-  'sedes-menores': 'SmartRail-4-Sedes-Menores.html?v=6'
+  'sedes-menores': 'SmartRail-4-Sedes-Menores.html?v=6',
+  'en-vivo': 'SmartRail-5-Sistema-en-vivo.html?v=1'
 };
 
 const VALID_SECTIONS = [
@@ -11,6 +12,7 @@ const VALID_SECTIONS = [
   'por-dentro',
   'simulacion',
   'sedes-menores',
+  'en-vivo',
   'diseno-wan',
   'diagnostico',
   'pasos-nivel',

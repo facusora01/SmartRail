@@ -419,9 +419,10 @@
           <h3>OSPF por áreas sobre túneles, BGP para el transporte</h3>
           <ul class="list">
             <li><strong>Área 0:</strong> la LAN del CCO y los túneles SD-WAN entre sedes (la WAN).</li>
-            <li><strong>Áreas 1 a 4:</strong> Campana, San Pedro, San Nicolás y Rosario (5 para Talleres). El FortiGate de cada sede es <strong>ABR</strong> y resume <code>10.S.0.0/16</code> y <code>10.60.S.0/24</code> hacia el área 0.</li>
+            <li><strong>Áreas 1 a 4:</strong> Campana, San Pedro, San Nicolás y Rosario. El FortiGate de cada sede es <strong>ABR</strong> y resume <code>10.S.0.0/16</code> y <code>10.60.S.0/24</code> hacia el área 0.</li>
             <li><strong>eBGP con el operador MPLS:</strong> cada sede publica solo su loopback (<code>10.255.0.S/32</code>). Es el transporte: lleva los túneles, no las LAN.</li>
             <li><strong>Dos túneles por sede:</strong> uno sobre el MPLS (<code>172.17.1.0/24</code>, costo OSPF 10) y otro IPSec sobre Internet (<code>172.17.2.0/24</code>, costo 100). SD-WAN mueve el tráfico si cae el MPLS o empeora la latencia.</li>
+            <li><strong>Fallback a Rosario:</strong> dos túneles más hacia el hub secundario, <code>172.17.3.0/24</code> sobre MPLS (costo 200) y <code>172.17.4.0/24</code> sobre Internet (costo 1000). En operación normal no se usan; si Retiro desaparece, OSPF converge solo hacia Rosario.</li>
           </ul>
           <div class="note"><strong>Ventaja:</strong> un problema dentro de una estación no dispara recálculos en el resto del ramal, y el operador nunca ve las redes internas.</div>
         </article>
@@ -486,11 +487,11 @@
         <table>
           <thead><tr><th>Sede</th><th>Loopback (router-ID)</th><th>CE–PE MPLS (/30)</th><th>Túnel sobre MPLS</th><th>Túnel IPSec Internet</th><th>AS BGP</th></tr></thead>
           <tbody>
-            <tr><td><strong>Retiro R1 / R2</strong></td><td><code>10.255.0.10</code> / <code>.11</code></td><td><code>172.16.0.0</code> / <code>.24</code></td><td><code>172.17.1.1</code> / <code>.2</code></td><td><code>172.17.2.1</code> / <code>.2</code></td><td>65010</td></tr>
+            <tr><td><strong>Retiro (clúster)</strong></td><td><code>10.255.0.10</code></td><td><code>172.16.0.0</code></td><td><code>172.17.1.1</code></td><td><code>172.17.2.1</code></td><td>65010</td></tr>
             <tr data-sede="campana"><td><strong>Campana</strong></td><td><code>10.255.0.20</code></td><td><code>172.16.0.4</code></td><td><code>172.17.1.20</code></td><td><code>172.17.2.20</code></td><td>65020</td></tr>
             <tr data-sede="sanpedro"><td><strong>San Pedro</strong></td><td><code>10.255.0.30</code></td><td><code>172.16.0.8</code></td><td><code>172.17.1.30</code></td><td><code>172.17.2.30</code></td><td>65030</td></tr>
             <tr data-sede="sannicolas"><td><strong>San Nicolás</strong></td><td><code>10.255.0.40</code></td><td><code>172.16.0.12</code></td><td><code>172.17.1.40</code></td><td><code>172.17.2.40</code></td><td>65040</td></tr>
-            <tr><td><strong>Rosario / Talleres</strong></td><td><code>10.255.0.50</code> / <code>.51</code></td><td><code>172.16.0.16</code> / <code>.20</code></td><td><code>172.17.1.50</code> / <code>.51</code></td><td><code>172.17.2.50</code> / <code>.51</code></td><td>65050</td></tr>
+            <tr><td><strong>Rosario</strong></td><td><code>10.255.0.50</code></td><td><code>172.16.0.16</code></td><td><code>172.17.1.50</code></td><td><code>172.17.2.50</code></td><td>65050</td></tr>
           </tbody>
         </table>
         <p style="padding:10px 14px;margin:0;font-size:14px;color:var(--muted)">En cada /30 el PE del operador es <code>.1</code> y nuestro router <code>.2</code>. Los túneles son una red multipunto /24 por camino, con el último octeto igual al de la sede.</p>
