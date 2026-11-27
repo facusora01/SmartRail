@@ -23,7 +23,7 @@ Ninguna diapositiva comparte animación con otra. Cada GIF tiene que llenar exac
 
 ## Cómo insertar en Slides (no hay input de archivo; se usa el selector de Drive)
 Insertar › Imagen › Drive y Fotos › buscar el nombre exacto › clic en la miniatura. Para cambiar una ya puesta:
-seleccionarla › «Reemplazar imagen» › Drive y Fotos. Después «Opciones de formato» › Tamaño (alto, con relación de aspecto bloqueada) y Posición (X, Y) en pulgadas:
+seleccionarla › «Reemplazar imagen» › Drive y Fotos. OJO: «Reemplazar imagen» conserva el recorte de la imagen vieja; si el aspecto cambia, borrar la vieja (Supr) e insertar la nueva. Cuidado de no tildar «Sombra paralela» en el panel. Después «Opciones de formato» › Tamaño (alto, con relación de aspecto bloqueada) y Posición (X, Y) en pulgadas:
 
 | Diapositiva | Recuadro | Alto | X | Y |
 |---|---|---|---|---|
@@ -42,7 +42,7 @@ Hecho en la presentación:
 - 22: tiene la versión de 12 fps; reemplazar por `diapo22-normal-vs-caida-25fps.gif`.
 
 Pendiente:
-1. **Diapo 24:** sacar la animación vieja (mapa satelital con arcos, Facu la rechazó) y poner la nueva `25fps\diapo24-falla-25fps.gif` (esquema de red: sedes abajo, nubes «Red MPLS» e «Internet» arriba; corte del MPLS de Campana y después cae Retiro y Rosario toma el control). Hay que subirla a Drive primero. Si pesa más de ~7 MB, rearmarla con `W=880` o menos colores.
+1. ~~Diapo 24~~ HECHO (27/11): ya tiene `diapo24-falla-25fps.gif` llenando el recuadro. Nota original: sacar la animación vieja (mapa satelital con arcos, Facu la rechazó) y poner la nueva `25fps\diapo24-falla-25fps.gif` (esquema de red: sedes abajo, nubes «Red MPLS» e «Internet» arriba; corte del MPLS de Campana y después cae Retiro y Rosario toma el control). Hay que subirla a Drive primero. Si pesa más de ~7 MB, rearmarla con `W=880` o menos colores.
 2. **Diapo 18:** necesita una animación PROPIA, distinta del tren de la 19. Un agente estaba haciendo `fig18-gabinete.html` (gabinete de borde en corte isométrico: controlador SIL de solo lectura, switch, computador de borde, router 5G, sensores LoRaWAN; subida por fibra a la estación —37 cercanos, A1— o por 5G/VPN al CCO —156 lejanos, A4—; evento de cámara de 4 Mbps). Si no está en `fuentes\`, hacerla desde cero siguiendo `SPEC.md`, aspecto 2,04 (contenido en 1920×941). Hasta entonces la 18 tiene el GIF del tren: reemplazarlo.
 3. Revisar que todas se vean en «Presentación de diapositivas» y que ninguna tape el pie de figura.
 4. En Drive quedaron GIF viejos sin uso (`diapo07-andenes.gif`, los de 12 fps sin «-25fps»): mandarlos a la papelera solo si Facu lo confirma.
