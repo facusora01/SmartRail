@@ -1,0 +1,44 @@
+<!doctype html><meta charset="utf-8"><title>fig-falla</title>
+<style>html,body{margin:0;background:#FAFAF8;overflow:hidden}canvas{display:block;width:100vw;height:auto}</style>
+<script src="data.js"></script><script src="red.js"></script>
+<script>
+const R = Red, T = 24, e = R.ease, BOW_M = 0.15, BOW_B = 0.27;
+const mk = (i, to, bow) => R.arc(R.P[i], R.P[to], bow);
+const M = [], B = [], X = [];
+for (let i = 1; i <= 4; i++) { M[i] = mk(i, 0, BOW_M); B[i] = mk(i, 0, BOW_B); }
+for (let i = 1; i <= 3; i++) X[i] = mk(i, 4, 0.13);
+const nc = (A, sp) => ({ n: Math.max(2, Math.round(A.len / 110)), cyc: sp / A.len });
+const CAP = [[4, 5.5, 'Se corta el MPLS de Campana'], [5.5, 10.8, 'SD-WAN pasa al respaldo IPsec en segundos'], [11.8, 13.6, 'Cae el data center de Retiro'], [13.6, T - 0.7, 'Rosario toma el control']];
+R.setup(T, t => {
+  const out = 1 - e((t - (T - 0.6)) / 0.6), links = [];
+  const dn = e((t - 12) / 0.7), fadeR = 1 - e((t - 12) / 0.8);
+  for (let i = 1; i <= 4; i++) {
+    const s0 = 0.8 + 0.2 * i, d = e((t - s0) / 0.9), fi = e((t - s0 - 0.9) / 0.4), d2 = e((t - s0 - 0.4) / 0.9);
+    let cut = 0, bs = 0;
+    if (i == 1) { cut = Math.max(0, e((t - 4) / 0.7) - e((t - 11) / 0.8)); bs = e((t - 5.5) / 0.7) * (1 - e((t - 11) / 0.8)); }
+    const c = nc(M[i], 140);
+    links.push({ A: M[i], draw: d, alpha: fadeR, solid: 1, grey: cut, color: R.GREEN, w: 7, flow: fi * (1 - Math.min(1, cut * 3)) * (1 - Math.min(1, dn * 3)), n: c.n, rev: Math.round(c.n / 4), cyc: c.cyc, off: i * 0.13 });
+    const cb = nc(B[i], 140);
+    links.push({ A: B[i], draw: d2, alpha: fadeR, solid: bs, color: R.ORANGE, w: 4 + 5 * bs, pcolor: R.ORANGE, flow: bs * (1 - Math.min(1, dn * 3)), n: cb.n, rev: 0, cyc: cb.cyc, off: 0.2, ka: 0.5, kaA: fi * (1 - bs) });
+  }
+  for (let i = 1; i <= 3; i++) {
+    const s0 = 13 + 0.35 * (3 - i), d = e((t - s0) / 1.2), c = nc(X[i], 140);
+    links.push({ A: X[i], draw: d, alpha: 1, solid: 1, color: R.GREEN, w: 7, flow: e((t - s0 - 1.2) / 0.5), n: c.n, rev: 0, cyc: c.cyc, off: i * 0.17 });
+  }
+  const mid = M[1].pt(0.5), ma = e((t - 4) / 0.3) * (1 - e((t - 6.5) / 0.8));
+  const marks = [{ x: mid.x, y: mid.y, a: ma, s: (t - 4) / 0.4, ring: e((t - 4) / 1.0) }];
+  const ros = e((t - 13.5) / 1.2), ra = e((t - 13.5) / 0.5);
+  const nodes = [0, 1, 2, 3, 4].map(i => {
+    const n = { i, r: [34, 26, 18, 18, 18][i], anchor: ['right', 'left', 'left', 'left', 'below'][i], ring: i == 0 ? fadeR : i == 4 ? ros : 0, size: i == 0 ? 42 : i == 4 ? 38 : 34, bord: i == 0 ? dn : 0 };
+    n.pop = e((t - 0.1 - 0.18 * i) / 0.6); const la = e((t - 0.5 - 0.18 * i) / 0.5);
+    n.labels = i == 4 ? [{ s: R.NAMES[4], a: la * (1 - ra) }, { s: 'Rosario · CCO', a: ra }] : [{ s: R.NAMES[i], a: la }];
+    if (i == 4) n.r = 18 + 16 * ros;
+    return n;
+  });
+  const cap = CAP.find(c => t >= c[0] - 0.01 && t < c[1]);
+  const caption = cap ? { s: cap[2], a: e((t - cap[0]) / 0.35) * e((cap[1] - t) / 0.35) } : null;
+  const ba = e((t - 15) / 0.5), bb = e((t - 16.2) / 0.5);
+  const badges = [{ s: 'copia del SCADA encendida', x: 1010, y: 190, a: ba, dot: R.GREEN }, { s: '15–30 min', x: 1010, y: 275, a: bb }];
+  return { links, nodes, marks, caption, badges, out, legend: e((t - 0.3) / 0.6) };
+});
+</script>

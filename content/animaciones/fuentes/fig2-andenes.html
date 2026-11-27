@@ -1,0 +1,88 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Andenes</title>
+<style>html,body{margin:0;background:#FAFAF8;overflow:hidden}canvas{display:block}</style></head><body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script>
+const cv=document.getElementById('c'),g=cv.getContext('2d');
+window.DURATION=14;
+const F='"Segoe UI", Arial, sans-serif';
+const imgs={r:new Image(),c:new Image()};
+imgs.r.src='sat-retiro.jpg';imgs.c.src='sat-campana.jpg';
+const PW=900,PH=740,PY=160;
+const panels=[
+ {k:'r',x:50,title:'Retiro · andén a ~290 m',cx:700,cy:520,s:1.286,dot:[900,577],R:148,delay:0,
+  path:[[900,577],[860,540],[490,345]],end:[490,345],lab:[0,-1]},
+ {k:'c',x:970,title:'Campana · andén a ~130–145 m',cx:930,cy:548,s:1.125,dot:[900,546],R:231.5,delay:0.5,
+  path:[[900,546],[1010,556],[1196,570]],end:[1196,570],lab:[0,-1]}
+];
+const ez=x=>x<=0?0:x>=1?1:x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const eo=x=>1-Math.pow(1-Math.max(0,Math.min(1,x)),3);
+const seg=(t,a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a)));
+function rr(x,y,w,h,r){g.beginPath();g.roundRect(x,y,w,h,r)}
+function txt(s,x,y,size,col,align='center',w='600'){g.font=w+' '+size+'px '+F;g.textAlign=align;g.textBaseline='middle';
+ g.shadowColor='rgba(0,0,0,.75)';g.shadowBlur=8;g.shadowOffsetY=2;g.fillStyle=col;g.fillText(s,x,y);g.shadowColor='transparent';g.shadowBlur=0;g.shadowOffsetY=0}
+function polyLen(p){let L=[0];for(let i=1;i<p.length;i++)L.push(L[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));return L}
+function pointAt(p,L,d){for(let i=1;i<p.length;i++)if(d<=L[i]||i==p.length-1){const u=(d-L[i-1])/(L[i]-L[i-1]);return[p[i-1][0]+(p[i][0]-p[i-1][0])*u,p[i-1][1]+(p[i][1]-p[i-1][1])*u]}}
+function drawPanel(P,t0){
+ const t=t0-P.delay, X=P.x, img=imgs[P.k];
+ const M=(x,y)=>[X+PW/2+(x-P.cx)*P.s, PY+PH/2+(y-P.cy)*P.s];
+ g.save();rr(X,PY,PW,PH,28);g.clip();
+ g.drawImage(img,X+PW/2-P.cx*P.s,PY+PH/2-P.cy*P.s,img.width*P.s,img.height*P.s);
+ g.fillStyle='rgba(0,0,0,.2)';g.fillRect(X,PY,PW,PH);
+ const out=1-ez(seg(t,12.2,13.5)); // fade overlays at loop end
+ const [dx,dy]=M(...P.dot), R=P.R*P.s;
+ // 1. pulse + ring
+ const pu=seg(t,.5,2.3), ring=ez(pu);
+ g.globalAlpha=out;
+ if(pu>0){
+  g.fillStyle='rgba(0,163,224,'+(.12*ring)+')';g.beginPath();g.arc(dx,dy,R*ring,0,7);g.fill();
+  if(pu<1)for(let i=0;i<2;i++){const q=ez(Math.max(0,pu-i*.18));g.strokeStyle='rgba(0,163,224,'+(.5*(1-q))+')';g.lineWidth=6;g.beginPath();g.arc(dx,dy,R*q*.98,0,7);g.stroke()}
+  g.strokeStyle='#00A3E0';g.lineWidth=6;g.beginPath();g.arc(dx,dy,R*ring,0,7);g.stroke();
+ }
+ // red dot
+ g.fillStyle='#fff';g.beginPath();g.arc(dx,dy,13,0,7);g.fill();g.fillStyle='#C8102E';g.beginPath();g.arc(dx,dy,9,0,7);g.fill();
+ const la=seg(t,2,2.6);
+ if(la>0){g.globalAlpha=out*la;rr(dx-90,dy+R-24,180,48,24);g.fillStyle='rgba(20,30,40,.78)';g.fill();g.strokeStyle='#00A3E0';g.lineWidth=3;g.stroke();
+  g.shadowColor='transparent';g.font='700 30px '+F;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';g.fillText('90 m · UTP',dx,dy+R+1);g.globalAlpha=out}
+ // 2. far-end marker
+ const [ex,ey]=M(...P.end); const lx=Math.max(X+150,Math.min(X+PW-150,ex));
+ const mk=seg(t,2.8,3.4), fib=ez(seg(t,4.8,7.6)), cab=eo(seg(t,7.3,8));
+ const mAlpha=mk*(1-seg(t,7.2,7.9));
+ if(mAlpha>0){const bl=.55+.45*Math.sin((t-2.8)*7);
+  g.globalAlpha=out*mAlpha;g.strokeStyle='rgba(140,29,47,'+bl+')';g.lineWidth=6;g.beginPath();g.arc(ex,ey,28+10*(1-bl),0,7);g.stroke();
+  g.fillStyle='rgba(140,29,47,'+(.35+.6*bl)+')';g.beginPath();g.arc(ex,ey,18,0,7);g.fill();
+  g.globalAlpha=out*mAlpha;rr(lx-120,ey-104,240,48,24);g.fillStyle='#8C1D2F';g.fill();
+  g.font='700 30px '+F;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';g.fillText('fuera de alcance',lx,ey-80);g.globalAlpha=out}
+ // 3. fiber
+ if(fib>0){
+  const pts=P.path.map(p=>M(...p)), L=polyLen(pts), D=L[L.length-1]*fib;
+  const part=[pts[0]];for(let i=1;i<pts.length;i++){if(L[i]<=D)part.push(pts[i]);else{part.push(pointAt(pts,L,D));break}}
+  g.lineCap='round';g.lineJoin='round';
+  g.strokeStyle='rgba(0,0,0,.45)';g.lineWidth=14;g.beginPath();part.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.stroke();
+  g.strokeStyle='#84BD00';g.lineWidth=9;g.beginPath();part.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.stroke();
+  // light pulses
+  if(t>5){for(let i=0;i<5;i++){const u=((t-5)*.28+i/5)%1, d=u*D;const pp=pointAt(pts,L,Math.min(d,L[L.length-1]));
+   const a=Math.sin(u*Math.PI);g.fillStyle='rgba(255,255,255,'+(.95*a)+')';g.shadowColor='#E8FF9A';g.shadowBlur=18;g.beginPath();g.arc(pp[0],pp[1],7,0,7);g.fill();g.shadowBlur=0}}
+ }
+ // cabinet
+ if(cab>0){g.save();g.translate(ex,ey);g.scale(cab,cab);
+  rr(-27,-27,54,54,12);g.fillStyle='#fff';g.fill();g.strokeStyle='#84BD00';g.lineWidth=8;g.stroke();
+  g.fillStyle='#84BD00';g.fillRect(-14,-14,28,10);g.fillRect(-14,2,28,10);g.restore();
+  g.globalAlpha=out*cab;rr(lx-135,ey-100,270,48,24);g.fillStyle='rgba(20,30,40,.78)';g.fill();g.strokeStyle='#84BD00';g.lineWidth=3;g.stroke();
+  g.font='700 30px '+F;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';g.fillText('gabinete + fibra',lx,ey-76);g.globalAlpha=out}
+ g.restore();
+ // title
+ g.font='700 40px '+F;g.textAlign='left';g.textBaseline='middle';g.fillStyle='#211E16';g.fillText(P.title,X+6,PY-40);
+}
+const loaded=Promise.all(Object.values(imgs).map(i=>new Promise(r=>i.complete?r():i.onload=r)));
+window.renderAt=function(t){if(!imgs.r.complete||!imgs.c.complete)return loaded.then(()=>renderAt(t));
+ g.fillStyle='#FAFAF8';g.fillRect(0,0,1920,1080);
+ g.font='700 46px '+F;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#211E16';
+ g.fillText('Los andenes superan el alcance del cable UTP',960,62);
+ panels.forEach(p=>drawPanel(p,t));
+ g.font='400 24px '+F;g.textAlign='right';g.fillStyle='#4A4B47';g.fillText('Imagen: Esri · Datos: OpenStreetMap',1870,1020);
+};
+loaded.then(()=>{
+ renderAt(0);
+ if(!/record=1/.test(location.search)){const s=performance.now();(function f(){renderAt(((performance.now()-s)/1000)%DURATION);requestAnimationFrame(f)})()}
+});
+</script></body></html>

@@ -1,0 +1,70 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>fig1</title>
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block;width:1920px;height:1080px}</style></head>
+<body><canvas id="c" width="1920" height="1080"></canvas>
+<script src="fig1-data.js"></script>
+<script>
+window.DURATION=16;
+const R=window.RAMAL,cv=document.getElementById('c'),g=cv.getContext('2d');
+const img=new Image();img.src='terreno.jpg';
+const F='"Segoe UI", Arial, sans-serif',COL={g:'#2ecc71',r:'#e74c3c',y:'#f1c40f'};
+const L=R.line,K=R.kmTotal;
+const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+function posAt(km){let i=1;while(i<L.length-1&&L[i][2]<km)i++;const a=L[i-1],b=L[i],f=b[2]>a[2]?cl((km-a[2])/(b[2]-a[2])):0;return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f];}
+const T0=1,T1=11.2,HOLD=15.2; // travel window, fade start
+// label offsets [dx,dy,align]
+const OFF={'Retiro':[-34,-30,'right'],'Campana':[-34,0,'right'],'San Pedro':[32,-34,'left'],'San Nicolás':[-34,0,'right'],'Rosario':[34,22,'left']};
+function path(km){g.beginPath();g.moveTo(L[0][0],L[0][1]);for(let i=1;i<L.length&&L[i][2]<=km;i++)g.lineTo(L[i][0],L[i][1]);const p=posAt(km);g.lineTo(p[0],p[1]);}
+function txt(s,x,y,sz,al,w='600',col='#fff'){g.font=w+' '+sz+'px '+F;g.textAlign=al;g.textBaseline='middle';g.shadowColor='rgba(0,0,0,.85)';g.shadowBlur=8;g.fillStyle=col;g.fillText(s,x,y);g.shadowBlur=0;}
+window.renderAt=function(t){
+ t=((t%DURATION)+DURATION)%DURATION;
+ const fade=t>HOLD?ease(cl((t-HOLD)/0.8)):0; // 1 = back to start
+ const vis=1-fade;
+ const p=ease(cl((t-T0)/(T1-T0))), km=p*K, kmShown=t>HOLD?km:km;
+ g.clearRect(0,0,1920,1080);
+ if(img.complete)g.drawImage(img,0,0,1920,1080);
+ g.fillStyle='rgba(0,0,0,.25)';g.fillRect(0,0,1920,1080);
+ g.save();g.globalAlpha=vis;g.lineJoin='round';g.lineCap='round';
+ // route
+ if(km>0){path(km);g.strokeStyle='rgba(0,0,0,.55)';g.lineWidth=9;g.stroke();path(km);g.strokeStyle='#84BD00';g.lineWidth=5;g.stroke();}
+ // stations
+ let nPan=0;
+ R.stations.forEach((s,i)=>{
+  const a=p>=1?1:cl((km-s.km+0.5)/6+ (i==0&&t>0.4?1:0)); if(a<=0)return;
+  const pop=1+0.35*Math.sin(Math.PI*cl(a)) * (a<1?1:0);
+  const pulse=t>T1+0.5&&t<HOLD+0.8?0.5+0.5*Math.sin((t-T1)*3.2+i):0;
+  const cx=i==0?'#00A3E0':'#fff',[x,y]=s.xy;
+  g.save();g.translate(x,y);g.globalAlpha=vis*cl(a*2);
+  if(pulse){g.beginPath();g.arc(0,0,22+pulse*14,0,7);g.strokeStyle=cx;g.globalAlpha=vis*(1-pulse)*.8;g.lineWidth=3;g.stroke();g.globalAlpha=vis;}
+  g.scale(pop,pop);g.fillStyle=cx;g.strokeStyle='#211E16';g.lineWidth=4;
+  g.beginPath();g.rect(-13,-13,26,26);g.fill();g.stroke();g.restore();
+  const o=OFF[s.name]||[30,0,'left'];
+  g.globalAlpha=vis*cl(a*2);
+  txt(i==0?'Retiro · CCO':i==3?'San Nicolás':s.name,x+o[0],y+o[1],40,o[2],'700',i==0?'#7fd8ff':'#fff');
+ });
+ // crossings
+ R.pans.forEach(q=>{const a=p>=1?1:cl((km-q.km)/3);if(a<=0)return;nPan++;
+  const s=a<1?1+0.9*Math.sin(Math.PI*a)*(1-a*.3)+(a-1)*0:1;
+  g.save();g.translate(q.xy[0],q.xy[1]);g.scale(s*(0.4+0.6*Math.min(1,a*3)),s*(0.4+0.6*Math.min(1,a*3)));
+  g.beginPath();g.arc(0,0,4,0,7);g.fillStyle=COL[q.c];g.fill();g.lineWidth=1.3;g.strokeStyle='rgba(20,20,20,.9)';g.stroke();g.restore();});
+ // train
+ if(km>0){const [x,y]=posAt(km);
+  for(let k=1;k<=8;k++){const [tx,ty]=posAt(Math.max(0,km-k*1.6));g.beginPath();g.arc(tx,ty,9-k*.9,0,7);g.fillStyle='rgba(255,255,255,'+(0.5-k*.055)+')';g.fill();}
+  const gr=g.createRadialGradient(x,y,0,x,y,34);gr.addColorStop(0,'rgba(255,255,255,.9)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,34,0,7);g.fill();
+  g.beginPath();g.arc(x,y,9,0,7);g.fillStyle='#fff';g.fill();g.lineWidth=3;g.strokeStyle='#00A3E0';g.stroke();}
+ g.restore();
+ // panel (fades with vis too, counters reset)
+ g.save();g.globalAlpha=1;
+ g.fillStyle='rgba(20,20,18,.72)';g.beginPath();g.roundRect(1330,80,550,300,22);g.fill();
+ const kmN=Math.round(km/K*313*vis), nN=Math.round(nPan*vis);
+ txt(nN+' / 193',1360,135,64,'left','700');txt('pasos a nivel',1360+(g.measureText(nN+' / 193').width)+14,142,34,'left','400');
+ txt(kmN+' km',1360,205,40,'left','600','#c8ee66');
+ [['g','verde con protección',35],['r','rojo sin barrera',10],['y','amarillo sin dato',148]].forEach((r,i)=>{
+  const y=265+i*38;g.beginPath();g.arc(1372,y,9,0,7);g.fillStyle=COL[r[0]];g.fill();g.lineWidth=1.5;g.strokeStyle='#111';g.stroke();
+  txt(r[1]+' '+r[2],1396,y,28,'left','400');});
+ g.restore();
+ g.save();txt('Imagen: Esri · Datos: OpenStreetMap',30,995,22,'left','400','rgba(255,255,255,.85)');g.restore();
+};
+img.onload=()=>renderAt(0);
+if(!/record=1/.test(location.search)){const s=performance.now();(function f(){renderAt((performance.now()-s)/1000);requestAnimationFrame(f)})();}
+</script></body></html>

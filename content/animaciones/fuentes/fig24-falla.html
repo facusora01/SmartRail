@@ -1,0 +1,233 @@
+<!doctype html><meta charset="utf-8"><title>fig24-falla</title>
+<style>html,body{margin:0;background:#FAFAF8;overflow:hidden}canvas{display:block}</style>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script>
+// Slide 24 - "Simulación: se corta el MPLS". Esquema de red (no mapa). Contenido dentro de 1920x955.
+const W = 1920, H = 1080, T = 26, FADE = 0.8;
+window.DURATION = T;
+const cv = document.getElementById('c'), mainCtx = cv.getContext('2d'); let ctx = mainCtx;
+const oc = document.createElement('canvas'); oc.width = W; oc.height = H; const offCtx = oc.getContext('2d');
+const BG = '#FAFAF8', INK = '#211E16', SEC = '#4A4B47', GREEN = '#84BD00', ORANGE = '#F2A900', BORDO = '#8C1D2F', CIAN = '#0088CC', GREY = '#DADAD8', DOT = '#B6B6B2';
+const FONT = '"Segoe UI", Arial, sans-serif';
+const cl = x => Math.min(1, Math.max(0, x));
+const e = x => { x = cl(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const hex = h => h[0] === '#' ? [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)) : h.match(/\d+/g).map(Number);
+const mix = (a, b, u) => { const A = hex(a), B = hex(b); return 'rgb(' + A.map((v, i) => Math.round(v + (B[i] - v) * cl(u))).join(',') + ')'; };
+const back = x => { x = cl(x); const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+
+// ---------- geometry ----------
+const PORT = 34, YS = 630, YC = 350, YBUS = 322, V = 440;
+const SX = [240, 639, 950, 1256, 1650];
+const NAMES = ['Retiro · CCO', 'Campana', 'San Pedro', 'San Nicolás', 'Rosario · respaldo'];
+const gA = [535, 605, 675, 745, 815], oA = [1080, 1150, 1220, 1290, 1360];
+const gLane = { 0: 385, 2: 535, 3: 510, 4: 485 }, oLane = { 0: 410, 1: 435, 2: 560, 4: 460 };
+const M = { cx: 690, yb: 350, name: 'Red MPLS', sub: 'enlace principal', col: GREEN, dark: '#4F7A00', fill: '#F4F9E6' };
+const I = { cx: 1220, yb: 350, name: 'Internet', sub: 'túnel IPsec', col: ORANGE, dark: '#9A6A00', fill: '#FFF7E1' };
+
+function rounded(pts, r) {
+  r = r || 14; const out = [pts[0]];
+  for (let i = 1; i < pts.length - 1; i++) {
+    const p0 = pts[i - 1], p1 = pts[i], p2 = pts[i + 1];
+    const d1 = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]), d2 = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]);
+    if (d1 < 1e-6 || d2 < 1e-6) continue;
+    const cr = (p1[0] - p0[0]) * (p2[1] - p1[1]) - (p1[1] - p0[1]) * (p2[0] - p1[0]);
+    if (Math.abs(cr) < 1e-6) { out.push(p1); continue; }
+    const rr = Math.min(r, d1 / 2, d2 / 2);
+    const a = [p1[0] + (p0[0] - p1[0]) * rr / d1, p1[1] + (p0[1] - p1[1]) * rr / d1];
+    const b = [p1[0] + (p2[0] - p1[0]) * rr / d2, p1[1] + (p2[1] - p1[1]) * rr / d2];
+    for (let k = 0; k <= 8; k++) { const u = k / 8, w = 1 - u; out.push([w * w * a[0] + 2 * u * w * p1[0] + u * u * b[0], w * w * a[1] + 2 * u * w * p1[1] + u * u * b[1]]); }
+  }
+  out.push(pts[pts.length - 1]); return out;
+}
+function mkPath(raw) {
+  const pts = rounded(raw), cum = [0];
+  for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  return {
+    raw, pts, cum, len: cum[cum.length - 1],
+    at(d) { d = cl(d / this.len) * this.len; let i = 1; while (i < cum.length - 1 && cum[i] < d) i++; const u = (d - cum[i - 1]) / ((cum[i] - cum[i - 1]) || 1); return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * u, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * u]; },
+    upTo(d) { const o = [pts[0]]; for (let i = 1; i < pts.length && cum[i] <= d; i++) o.push(pts[i]); if (d < this.len) o.push(this.at(d)); return o; }
+  };
+}
+const rawG = [], rawO = [];
+for (let i = 0; i < 5; i++) {
+  const gp = SX[i] - PORT, op = SX[i] + PORT;
+  rawG[i] = gp === gA[i] ? [[gp, YS], [gA[i], YC]] : [[gp, YS], [gp, gLane[i]], [gA[i], gLane[i]], [gA[i], YC]];
+  rawO[i] = op === oA[i] ? [[op, YS], [oA[i], YC]] : [[op, YS], [op, oLane[i]], [oA[i], oLane[i]], [oA[i], YC]];
+}
+const rev = r => r.slice().reverse();
+const G = rawG.map(mkPath), O = rawO.map(mkPath);
+const GR = rawG.map(r => mkPath(rev(r))), OR = rawO.map(r => mkPath(rev(r)));
+const toGreen = (i, j) => mkPath([...rawG[i], [gA[i], YBUS], [gA[j], YBUS], ...rev(rawG[j])]);
+const toOrange = (i, j) => mkPath([...rawO[i], [oA[i], YBUS], [oA[j], YBUS], ...rev(rawO[j])]);
+const PG_R = [null, 1, 2, 3, 4].map((_, i) => i ? toGreen(i, 0) : null);   // estación -> MPLS -> Retiro
+const PG_S = [null, 1, 2, 3].map((_, i) => i ? toGreen(i, 4) : null);      // estación -> MPLS -> Rosario
+const PO_C = toOrange(1, 0);                                                // Campana -> Internet -> Retiro
+const XM = { x: SX[1] - PORT, y: 592 };                                    // la X, sobre el enlace verde de Campana
+
+// ---------- helpers ----------
+function poly(pts) { ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]); }
+function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+function txt(s, x, y, size, col, al, a, wt) { ctx.save(); ctx.globalAlpha *= (a == null ? 1 : a); ctx.font = (wt || 'bold') + ' ' + size + 'px ' + FONT; ctx.fillStyle = col; ctx.textAlign = al || 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y); ctx.restore(); }
+function tw(s, size, wt) { ctx.font = (wt || 'bold') + ' ' + size + 'px ' + FONT; return ctx.measureText(s).width; }
+function stroke(pts, col, w, a, dash, glow) {
+  if (a <= 0.002) return; ctx.save(); ctx.globalAlpha *= a; ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineJoin = 'round'; ctx.lineCap = dash ? 'round' : 'butt';
+  if (dash) ctx.setLineDash(dash); if (glow) { ctx.shadowColor = col; ctx.shadowBlur = glow; } poly(pts); ctx.stroke(); ctx.restore();
+}
+function halo(pts, w) { ctx.save(); ctx.strokeStyle = BG; ctx.lineWidth = w + 9; ctx.lineJoin = 'round'; ctx.lineCap = 'butt'; poly(pts); ctx.stroke(); ctx.restore(); }
+
+// ---------- scene ----------
+function cloud(C) {
+  const sh = () => { ctx.beginPath(); ctx.roundRect(C.cx - 220, C.yb - 80, 440, 80, 40); ctx.moveTo(C.cx - 130 + 62, C.yb - 85); ctx.arc(C.cx - 130, C.yb - 85, 62, 0, 7); ctx.moveTo(C.cx - 10 + 80, C.yb - 125); ctx.arc(C.cx - 10, C.yb - 125, 80, 0, 7); ctx.moveTo(C.cx + 110 + 62, C.yb - 88); ctx.arc(C.cx + 110, C.yb - 88, 62, 0, 7); };
+  ctx.save(); ctx.lineJoin = 'round'; ctx.strokeStyle = C.col; ctx.lineWidth = 14; sh(); ctx.stroke(); ctx.fillStyle = C.fill; sh(); ctx.fill('nonzero'); ctx.restore();
+  txt(C.name, C.cx - 10, C.yb - 108, 46, C.dark); txt(C.sub, C.cx - 10, C.yb - 62, 28, C.dark, 'center', .85, '600');
+}
+
+function packet(x, y, col, ring, r, a) {
+  ctx.save(); ctx.globalAlpha *= a; ctx.shadowColor = col; ctx.shadowBlur = 16; ctx.fillStyle = '#fff'; ctx.strokeStyle = ring; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.shadowBlur = 0; ctx.stroke(); ctx.restore();
+}
+function stream(path, off, P, allowed, alphaFn, t, col, ring, r) {
+  const k0 = Math.ceil((t - path.len / V - off) / P), k1 = Math.floor((t - off) / P);
+  for (let k = k0; k <= k1; k++) {
+    const te = off + k * P; if (!allowed(te)) continue; const d = (t - te) * V; if (d < 0 || d > path.len) continue;
+    const a = alphaFn(t) * cl(d / 30) * cl((path.len - d) / 30); if (a <= 0.01) continue; const p = path.at(d); packet(p[0], p[1], col, ring, r, a);
+  }
+}
+
+function fortigate(cx, gc, oc, gdot, odot) {
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.18)'; ctx.shadowBlur = 8; ctx.shadowOffsetY = 3; ctx.fillStyle = '#34373E'; rr(cx - 67, YS, 134, 46, 8); ctx.fill(); ctx.restore();
+  ctx.fillStyle = '#6E727B'; for (let r = 0; r < 3; r++) for (let c = 0; c < 2; c++) { const off = r % 2 ? 9 : 0; ctx.fillRect(cx - 17 + off + c * 18 - (r % 2 ? 0 : 0), YS + 12 + r * 10, 14, 6); }
+  [[cx - PORT, gdot], [cx + PORT, odot]].forEach(([x, c]) => { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, YS, 11, 0, 7); ctx.fill(); ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, YS, 8, 0, 7); ctx.fill(); });
+}
+function cable(x, y0, y1) { ctx.strokeStyle = '#9A9B97'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y1); ctx.stroke(); }
+function smallBuilding(cx, y0) {
+  ctx.fillStyle = '#6B6D72'; ctx.beginPath(); ctx.moveTo(cx - 64, y0 + 28); ctx.lineTo(cx - 44, y0); ctx.lineTo(cx + 44, y0); ctx.lineTo(cx + 64, y0 + 28); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#F0F0EC'; ctx.strokeStyle = '#7D7E79'; ctx.lineWidth = 4; rr(cx - 52, y0 + 28, 104, 90, 3); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#9A9B97'; ctx.fillRect(cx - 13, y0 + 74, 26, 44);
+  ctx.fillStyle = '#BCD6E6'; ctx.fillRect(cx - 42, y0 + 40, 22, 22); ctx.fillRect(cx + 20, y0 + 40, 22, 22);
+}
+function rackBuilding(cx, y0, w, nRacks, gap, main, fill, led, rackH) {
+  ctx.fillStyle = main; rr(cx - w / 2 - 6, y0, w + 12, 26, 5); ctx.fill();
+  ctx.fillStyle = fill; ctx.strokeStyle = main; ctx.lineWidth = 5; rr(cx - w / 2, y0 + 24, w, rackH + 36, 4); ctx.fill(); ctx.stroke();
+  const x0 = cx - gap * (nRacks - 1) / 2;
+  for (let k = 0; k < nRacks; k++) {
+    const x = x0 + k * gap; ctx.fillStyle = '#2F3A44'; rr(x - 15, y0 + 42, 30, rackH, 3); ctx.fill();
+    for (let j = 0; j < 3; j++) { ctx.fillStyle = led; ctx.fillRect(x - 8, y0 + 54 + j * 18, 16, 5); }
+  }
+}
+function drawX(x, y, r, a, sc, col) {
+  if (a <= 0.01) return; ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.scale(sc, sc);
+  ctx.fillStyle = BG; ctx.beginPath(); ctx.arc(0, 0, r + 8, 0, 7); ctx.fill();
+  ctx.strokeStyle = col; ctx.lineWidth = r * .36; ctx.lineCap = 'round'; const k = r * .62; ctx.beginPath(); ctx.moveTo(-k, -k); ctx.lineTo(k, k); ctx.moveTo(k, -k); ctx.lineTo(-k, k); ctx.stroke(); ctx.restore();
+}
+function ringFx(x, y, p, r0, r1, col, w, a) { if (p <= 0 || p >= 1) return; ctx.save(); ctx.globalAlpha *= a * (1 - p); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.arc(x, y, r0 + (r1 - r0) * e(p), 0, 7); ctx.stroke(); ctx.restore(); }
+
+const CAPS = [[-99, 'Operación normal', GREEN], [4.0, 'Se corta el MPLS de Campana', BORDO], [5.5, 'SD-WAN pasa al túnel IPsec en segundos', ORANGE], [11.0, 'Se restablece el MPLS', GREEN], [13.0, 'Cae el data center de Retiro', BORDO], [15.0, 'Rosario toma el control', CIAN]];
+function caption(t) {
+  CAPS.forEach((c, i) => {
+    const a = (i ? e((t - c[0]) / 0.4) : 1) * (i < CAPS.length - 1 ? 1 - e((t - CAPS[i + 1][0]) / 0.4) : 1); if (a <= 0.01) return;
+    const w = tw(c[1], 40) + 96, x = 960 - w / 2, y = 26 + (1 - a) * 8;
+    ctx.save(); ctx.globalAlpha *= a; ctx.shadowColor = 'rgba(0,0,0,.14)'; ctx.shadowBlur = 16; ctx.shadowOffsetY = 4; ctx.fillStyle = '#fff'; rr(x, y, w, 76, 38); ctx.fill(); ctx.restore();
+    ctx.save(); ctx.globalAlpha *= a; ctx.strokeStyle = GREY; ctx.lineWidth = 2; rr(x, y, w, 76, 38); ctx.stroke(); ctx.fillStyle = c[2]; ctx.beginPath(); ctx.arc(x + 40, y + 38, 12, 0, 7); ctx.fill(); ctx.restore();
+    txt(c[1], x + 66, y + 39, 40, INK, 'left', a);
+  });
+}
+function stepper(t) {
+  const a1 = e((t - 4) / .4) * (1 - e((t - 13) / .4)), a2 = e((t - 13) / .4), S = [['1 · Corte MPLS Campana', a1, 24], ['2 · Cae Retiro', a2, 76]];
+  S.forEach(([s, a, y]) => {
+    const w = tw(s, 28) + 40, x = 1884 - w;
+    ctx.save(); ctx.fillStyle = '#fff'; ctx.strokeStyle = GREY; ctx.lineWidth = 2; rr(x, y, w, 44, 22); ctx.fill(); ctx.stroke(); ctx.restore();
+    txt(s, x + w / 2, y + 23, 28, SEC);
+    ctx.save(); ctx.globalAlpha *= a; ctx.fillStyle = CIAN; rr(x, y, w, 44, 22); ctx.fill(); ctx.restore(); txt(s, x + w / 2, y + 23, 28, '#fff', 'center', a);
+  });
+}
+function badge(s, cx, y, a, col, fill, tc, icon) {
+  if (a <= 0.01) return; const w = tw(s, 28) + 44 + (icon ? 34 : 0), x = cx - w / 2; y += (1 - a) * 8;
+  ctx.save(); ctx.globalAlpha *= a; ctx.fillStyle = fill; ctx.strokeStyle = col; ctx.lineWidth = 3; rr(x, y, w, 42, 21); ctx.fill(); ctx.stroke();
+  if (icon) { const ix = x + 30, iy = y + 21; ctx.strokeStyle = tc; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(ix, iy, 12, 0, 7); ctx.moveTo(ix, iy - 7); ctx.lineTo(ix, iy); ctx.lineTo(ix + 6, iy + 4); ctx.stroke(); }
+  ctx.restore(); txt(s, x + 22 + (icon ? 34 : 0), y + 22, 28, tc, 'left', a);
+}
+
+function scene(t) {
+  ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
+  // ----- estados -----
+  const cutB = e((t - 4) / .25) * (1 - e((t - 4.9) / .5)), cutG = e((t - 4.7) / .6) * (1 - e((t - 11) / .6));
+  const fall = e((t - 13) / .5), fB = e((t - 13) / .25) * (1 - e((t - 13.7) / .5)), fG = e((t - 13.4) / .7);
+  const tun = e((t - 5.5) / .8), tunOff = e((t - 11) / .7), ros = e((t - 15) / 1.0), lit = e((t - 15.3) / .5);
+  const gs = i => i === 1 ? { n: 1 - Math.max(cutB, cutG), b: cutB, g: cutG } : i === 0 ? { n: 1 - Math.max(fB, fG), b: fB, g: fG } : { n: 1, b: 0, g: 0 };
+  const orG = i => i === 0 ? fG : 0;
+
+  // ----- enlaces naranjas inactivos (debajo) -----
+  for (let i = 0; i < 5; i++) stroke(O[i].pts, ORANGE, 5, .8 * (1 - orG(i)), [14, 10]);
+  for (let i = 0; i < 5; i++) if (orG(i) > 0) stroke(O[i].pts, DOT, 6, orG(i), [0.1, 14]);
+  // ----- enlaces verdes con halo -----
+  for (let i = 0; i < 5; i++) {
+    const s = gs(i); halo(G[i].pts, 7);
+    if (i === 4) stroke(G[i].pts, GREEN, 18, .22 * ros);
+    stroke(G[i].pts, GREEN, 7, s.n); stroke(G[i].pts, BORDO, 9, s.b); stroke(G[i].pts, DOT, 6, s.g, [0.1, 14]);
+  }
+  // ----- túnel naranja encendido (Campana -> Retiro) -----
+  const litC = 1 - tunOff;
+  if (tun > 0 && litC > 0) {
+    ctx.save(); ctx.globalAlpha *= litC; const d1 = O[1].len * tun; const p1 = O[1].upTo(d1); halo(p1, 8); stroke(p1, ORANGE, 8, 1, null, 14);
+    const pw0 = e((t - 6.2) / 1.1), p0 = OR[0].upTo(OR[0].len * pw0); if (pw0 > 0) { halo(p0, 8); stroke(p0, ORANGE, 8, 1, null, 14); } ctx.restore();
+  }
+  // ----- nubes -----
+  cloud(M); cloud(I);
+  for (let i = 0; i < 5; i++) {
+    const s = gs(i); ctx.fillStyle = mix(mix(GREEN, BORDO, s.b), DOT, s.g); ctx.beginPath(); ctx.arc(gA[i], YC - 1, 8, 0, 7); ctx.fill();
+    ctx.fillStyle = mix(ORANGE, DOT, orG(i)); ctx.beginPath(); ctx.arc(oA[i], YC - 1, 8, 0, 7); ctx.fill();
+  }
+
+  // ----- paquetes -----
+  const retAlpha = tt => 1 - e((tt - 13) / .3);
+  for (let i = 1; i <= 4; i++) stream(PG_R[i], .31 * i, 1.3, te => te < 13 && (i !== 1 || te + 40 / V <= 4 || te >= 11.3), retAlpha, t, GREEN, '#4F7A00', 9);
+  stream(PO_C, .1, .6, te => te >= 5.7 && te <= 10.9, tt => (1 - e((tt - 11) / .5)) * retAlpha(tt), t, ORANGE, '#A06F00', 9);
+  for (let i = 1; i <= 3; i++) stream(PG_S[i], .37 * i + .2, 1.3, te => te >= 15, tt => e((tt - 15) / .3), t, GREEN, '#4F7A00', 9);
+  for (let i = 0; i < 5; i++) stream(O[i], .7 + 1.1 * i, 4.8, te => (i !== 1 || te < 5.2 || te > 11.8) && (i !== 0 || te < 13), tt => 1, t, ORANGE, '#A06F00', 6);
+
+  // ----- sitios -----
+  const ports = i => { const s = gs(i); return [mix(mix(GREEN, BORDO, s.b), DOT, s.g), mix(ORANGE, DOT, orG(i))]; };
+  // Retiro
+  { const cx = SX[0], p = ports(0), main = mix(CIAN, BORDO, fall), c2 = mix('#EAF6FC', '#F7E6E9', fall);
+    cable(cx, YS + 46, 700); fortigate(cx, 0, 0, p[0], p[1]);
+    rackBuilding(cx, 698, 230, 5, 42, main, c2, mix('#7FD4FF', '#7C6A6E', fall), 82);
+    drawX(cx, 780, 44, fall, back((t - 13) / .5), BORDO); ringFx(cx, 780, (t - 13) / 1.0, 30, 110, BORDO, 6, 1);
+    txt(NAMES[0], cx, 872, 36, mix(CIAN, BORDO, fall)); }
+  // Campana, San Pedro, San Nicolás
+  for (let i = 1; i <= 3; i++) { const cx = SX[i], p = ports(i); cable(cx, YS + 46, 702); fortigate(cx, 0, 0, p[0], p[1]); smallBuilding(cx, 698); txt(NAMES[i], cx, 872, 32, INK); }
+  // Rosario
+  { const cx = SX[4], p = ports(4), bx = cx - 125, main = mix('#7D7E79', CIAN, ros), roof = mix('#6B6D72', CIAN, ros);
+    cable(cx, YS + 46, 690); ctx.strokeStyle = '#9A9B97'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(bx, 690); ctx.lineTo(cx + 67, 690); ctx.stroke(); cable(bx, 690, 700); cable(cx + 67, 690, 728);
+    fortigate(cx, 0, 0, p[0], p[1]);
+    ringFx(bx, 770, (t - 15) / 1.4, 60, 150, CIAN, 6, 1);
+    ctx.save(); const sc = 1 + .1 * ros; ctx.translate(bx, 698); ctx.scale(sc, sc); ctx.translate(-bx, -698);
+    if (ros > 0) { ctx.shadowColor = CIAN; ctx.shadowBlur = 24 * ros; }
+    rackBuilding(bx, 698, 124, 3, 36, mix('#7D7E79', CIAN, ros), mix('#F0F0EC', '#EAF6FC', ros), mix('#9A9B97', '#7FD4FF', ros), 60); ctx.restore();
+    // SCADA (copia)
+    const sx0 = cx - 40, sw = 214;
+    ctx.save(); if (lit > 0) { ctx.shadowColor = GREEN; ctx.shadowBlur = 22 * lit; }
+    ctx.fillStyle = mix('#ECECE9', '#EAF5D0', lit); ctx.strokeStyle = mix('#C4C4C0', GREEN, lit); ctx.lineWidth = 5; rr(sx0, 728, sw, 90, 8); ctx.fill(); ctx.stroke(); ctx.restore();
+    ctx.fillStyle = mix('#D6D6D2', GREEN, lit); for (let k = 0; k < 3; k++) { ctx.fillRect(sx0 + 14 + k * 20, 740, 12, 6); }
+    ctx.fillStyle = mix('#BEBEBA', '#4FA800', lit); ctx.beginPath(); ctx.arc(sx0 + sw - 20, 743, 7, 0, 7); ctx.fill();
+    txt('SCADA (copia)', sx0 + sw / 2, 785, 28, mix('#A3A39F', '#2F5A00', lit));
+    ringFx(sx0 + sw / 2, 773, (t - 15.3) / 1.1, 50, 190, GREEN, 7, 1); ringFx(sx0 + sw / 2, 773, (t - 15.7) / 1.1, 50, 190, GREEN, 5, .6);
+    txt(NAMES[4], cx, 872, 34, INK, 'center', 1 - ros); txt('Rosario · nuevo CCO', cx, 872, 36, CIAN, 'center', ros); }
+
+  // ----- marca del corte en Campana (sobre su propio enlace verde) -----
+  ringFx(XM.x, XM.y, (t - 4) / .9, 16, 50, BORDO, 7, 1);
+  drawX(XM.x, XM.y, 24, e((t - 4.05) / .2) * (1 - e((t - 11) / .6)), back((t - 4.05) / .4), BORDO);
+  // ----- badges -----
+  badge('lo crítico: OT · voz · datos', SX[1], 906, e((t - 6.3) / .5) * (1 - e((t - 10.8) / .5)), ORANGE, '#FFF3D1', '#6B4A00');
+  badge('15–30 min', SX[4], 908, e((t - 16.2) / .5), CIAN, '#EAF6FC', '#005F8F', true);
+  // ----- UI -----
+  caption(t); stepper(t);
+}
+
+window.renderAt = function (t) {
+  t = Math.max(0, Math.min(T, t)); scene(t);
+  const k = e((t - (T - FADE)) / FADE);
+  if (k > 0) { ctx = offCtx; scene(t - T); ctx = mainCtx; mainCtx.save(); mainCtx.globalAlpha = k; mainCtx.drawImage(oc, 0, 0); mainCtx.restore(); }
+};
+window.renderAt(0);
+if (!/record=1/.test(location.search)) { const t0 = performance.now(); (function loop(n) { window.renderAt(((n - t0) / 1000) % T); requestAnimationFrame(loop); })(t0); }
+</script>

@@ -1,5 +1,23 @@
 # Bitácora
 
+## 2026-11-27 · Animaciones para la presentación
+
+**Qué se hizo**
+- Animaciones (HTML deterministas grabadas a MP4/GIF) para las diapositivas 4, 7, 8, 15, 18/19, 22 y 24 de la presentación de Google Slides. Fuentes, grabador (`record.mjs`) y datos en `content/animaciones/fuentes/`; GIF finales a 25 fps en `content/animaciones/25fps/`.
+- Datos reales: traza del ramal desde la relación OSM 7549995 (312,8 km) y 193 pasos a nivel (35 protegidos, 10 sin barrera, 148 sin dato) agrupando cruces a menos de 30 m; mosaico satelital Esri.
+- GIF subidos a la carpeta de Drive «Smart Rail · animaciones» e insertados en Slides con el selector de Drive (la presentación es de Joaquín; el conector no puede editarla).
+
+**Decisiones de Facu**
+- Imágenes simples, con poca información; animaciones en vez de fotos.
+- Ninguna diapositiva comparte animación; cada GIF llena su recuadro sin bandas.
+- La 4 lleva un esquema visto desde arriba (no el satélite, que queda en la 8). La 24 se rehizo como esquema de red. Más fluidez: 25 fps.
+
+**Qué se probó**
+- Cuadros de cada animación revisados; inserción y posición verificadas en Slides para 4, 7, 8, 15, 18, 19, 22 y 24 (versiones intermedias).
+
+**Por dónde seguir**
+- `content/animaciones/HANDOFF-GEMINI.md`: reemplazos a 25 fps pendientes (8, 15, 19, 22), la 24 nueva y la animación propia de la 18.
+
 ## 2026-11-26 · Versión condensada y simulación 5
 
 **Qué se hizo**

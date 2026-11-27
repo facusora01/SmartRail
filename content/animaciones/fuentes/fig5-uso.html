@@ -1,0 +1,102 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>fig5-uso</title>
+<style>html,body{margin:0;background:#FAFAF8}canvas{display:block;width:1920px;height:1080px}</style></head>
+<body><canvas id="c" width="1920" height="1080"></canvas>
+<script>
+window.DURATION=14;
+const cv=document.getElementById('c'),g=cv.getContext('2d');
+const F='"Segoe UI", Arial, sans-serif';
+const GREEN='#84BD00',ORG='#F2A900',RED='#8C1D2F',TXT='#211E16',TX2='#4A4B47',GREY='#DADAD8',BG='#FAFAF8';
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const sm=x=>{x=cl(x);return x*x*(3-2*x)};
+const ph=(t,a,b)=>sm((t-a)/(b-a));
+const fmt=(v,d)=>v.toFixed(d).replace('.',',');
+// seeded prng
+let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+const P=[];for(let i=0;i<12;i++)P.push({o:i/12+ (rnd()-.5)*.03});
+const X0=300,X1=760,Y1=470,Y2=650;
+function rr(x,y,w,h,r){g.beginPath();g.roundRect(x,y,w,h,r)}
+function txt(t,x,y,size,col,al='left',w='400'){g.font=`${w} ${size}px ${F}`;g.fillStyle=col;g.textAlign=al;g.textBaseline='alphabetic';g.fillText(t,x,y)}
+function mix(a,b,k){const p=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));const A=p(a),B=p(b);return 'rgb('+A.map((v,i)=>Math.round(v+(B[i]-v)*k)).join(',')+')'}
+function renderAt(t){
+  g.clearRect(0,0,1920,1080);g.fillStyle=BG;g.fillRect(0,0,1920,1080);
+  const cut=ph(t,4.5,4.8)-ph(t,11.8,12.4);          // link cut 0..1
+  const mpl=28*(1-(ph(t,4.5,5.9)-ph(t,12,13.4)));
+  const bk=0.2+18.4*(ph(t,5.6,7.6)-ph(t,12,13.4));
+  const bkv=bk*1; const mplDown=1-mpl/28;
+  // header crossfade
+  const h2=ph(t,4.5,5.2)-ph(t,12.2,12.9);
+  g.globalAlpha=cl(1-h2*2);txt('Día normal',100,150,84,TXT,'left','700');
+  g.globalAlpha=cl(h2*2-1);txt('Cae el MPLS',100,150,84,RED,'left','700');
+  g.globalAlpha=1;txt('Estación Campana',100,205,36,TX2);
+  // Campana box (FortiGate / rack)
+  rr(110,400,190,320,18);g.fillStyle='#fff';g.fill();g.lineWidth=5;g.strokeStyle=TXT;g.stroke();
+  for(let i=0;i<4;i++){rr(135,430+i*70,140,46,8);g.fillStyle=GREY;g.fill();
+    g.beginPath();g.arc(255,453+i*70,6,0,7);g.fillStyle=(i==0&&cut>.5)?RED:GREEN;g.fill();}
+  txt('Campana',205,775,38,TXT,'center','600');
+  // Retiro box
+  rr(X1,400,170,320,18);g.fillStyle='#fff';g.fill();g.strokeStyle=TXT;g.stroke();
+  for(let i=0;i<4;i++){rr(X1+22,430+i*70,126,46,8);g.fillStyle=GREY;g.fill();}
+  g.beginPath();g.arc(X1+85,560,0,0,7);
+  txt('CCO Retiro',X1+85,775,38,TXT,'center','600');
+  // MPLS pipe
+  const mx=(X0+X1+170-0)/2-85; // cut centre
+  g.lineCap='butt';
+  g.strokeStyle=mix(GREEN,'#B8B8B5',cut*.9);g.lineWidth=34;g.beginPath();g.moveTo(X0,Y1);g.lineTo(X1,Y1);g.stroke();
+  g.strokeStyle=mix(mix(GREEN,'#B8B8B5',cut*.9),'#ffffff',.55);g.lineWidth=18;g.beginPath();g.moveTo(X0,Y1);g.lineTo(X1,Y1);g.stroke();
+  if(cut>0){const gap=60*cut;g.fillStyle=BG;g.fillRect(mx-gap/2,Y1-30,gap,60);
+    g.globalAlpha=cut;g.strokeStyle=RED;g.lineWidth=14;g.lineCap='round';
+    const d=34;g.beginPath();g.moveTo(mx-d,Y1-d);g.lineTo(mx+d,Y1+d);g.moveTo(mx+d,Y1-d);g.lineTo(mx-d,Y1+d);g.stroke();
+    const fl=ph(t,4.5,4.6)*(1-ph(t,4.6,5.4));g.globalAlpha=fl*.6;g.fillStyle=RED;g.beginPath();g.arc(mx,Y1,90*fl+20,0,7);g.fill();g.globalAlpha=1;}
+  txt('MPLS',(X0+X1)/2-0,Y1-52,40,GREEN==''?TXT:'#5E8700','center','700');
+  // Respaldo IPsec tunnel (dashed outline tube)
+  g.setLineDash([]);g.strokeStyle=ORG;g.lineWidth=34;g.setLineDash([26,16]);g.lineCap='butt';
+  g.beginPath();g.moveTo(X0,Y2);g.lineTo(X1,Y2);g.stroke();
+  g.setLineDash([]);g.strokeStyle=BG;g.lineWidth=20;g.beginPath();g.moveTo(X0,Y2);g.lineTo(X1,Y2);g.stroke();
+  txt('Respaldo IPsec',(X0+X1)/2,Y2+72,40,'#B07A00','center','700');
+  // packets
+  const sp=.2;
+  for(let i=0;i<P.length;i++){
+    const u=((t*sp+P[i].o)%1+1)%1;
+    // MPLS
+    let a=1;
+    if(t>=4.5&&t<11.8){const k=ph(t,4.5,5.6);a=u>.5?1-k:Math.max(0,1-ph(u,.38,.5)-k*0)*(1-ph(t,4.5,4.9));} 
+    else if(t>=11.8&&t<12.8){a=ph(t,11.8,12.8)}
+    if(t>=12.8||t<4.5)a=1;
+    if(t>=4.5&&t<11.8&&u>.5)a=(1-ph(t,4.5,5.6));
+    if(t>=11.8&&t<=12.8)a=ph(t,11.8,12.8);
+    a*=(1-0)*(i<9?1:0);
+    const px=X0+u*(X1-X0);
+    if(a>.01){g.globalAlpha=a;rr(px-17,Y1-11,34,22,6);g.fillStyle='#fff';g.fill();g.globalAlpha=a;rr(px-12,Y1-6,24,12,4);g.fillStyle=GREEN;g.fill();}
+    // backup
+    const need=bkv/18.6*9+(i==0?.3:0);
+    const ab=cl(need-i);
+    if(ab>.01){const u2=((t*.14+P[i].o)%1+1)%1;const qx=X0+u2*(X1-X0);
+      g.globalAlpha=ab;rr(qx-17,Y2-11,34,22,6);g.fillStyle='#fff';g.fill();rr(qx-12,Y2-6,24,12,4);g.fillStyle=ORG;g.fill();}
+    g.globalAlpha=1;
+  }
+  // gauges
+  const GX=1060,GW=760;
+  gauge(GX,GW,330,'MPLS','contratado 50 Mbps',mpl,50,GREEN,mpl<0.5,fmt(mpl,0)+' / 50');
+  const bt=bkv<0.5?'≈ 0 / 20':fmt(bkv,1)+' / 20';
+  gauge(GX,GW,570,'Respaldo','contratado 20 Mbps',bkv,20,ORG,false,bt);
+  // note
+  const na=ph(t,6.6,7.4)-ph(t,11.8,12.4);
+  g.globalAlpha=na;txt('Solo lo crítico: OT, voz, datos, gestión',1060,930,40,TXT,'left','600');g.globalAlpha=1;
+}
+function gauge(x,w,y,name,sub,v,cap,col,zero,rd){
+  txt(name,x,y,48,TXT,'left','700');
+  txt(sub,x,y+44,30,TX2);
+  const isDown=zero&&name=='MPLS'&&v<.5;
+  g.fillStyle=isDown?mix('#DADAD8','#8C1D2F',.0):GREY;
+  rr(x,y+66,w,64,32);g.fill();
+  if(name=='MPLS'){const dk=cl(1-v/28);if(dk>0){g.strokeStyle=RED;g.globalAlpha=dk;g.lineWidth=4;rr(x,y+66,w,64,32);g.stroke();g.globalAlpha=1;}}
+  const fw=w*v/cap;
+  if(fw>0.5){g.save();rr(x,y+66,w,64,32);g.clip();g.fillStyle=col;rr(x,y+66,Math.max(fw,64*Math.min(1,fw/64)),64,32);g.fill();g.restore();}
+  const dead=name=='MPLS'&&v<14;
+  const rc=name=='MPLS'?mix(TXT,RED,cl(1-v/28)):TXT;
+  txt(rd+' Mbps',x+w,y+44,54,rc,'right','700');
+  if(name=='Respaldo'&&v>10){g.globalAlpha=ph(v,10,18);txt(fmt(v/20*100,0)+' %',x+w,y+170,36,'#B07A00','right','700');g.globalAlpha=1;}
+}
+window.renderAt=renderAt;
+if(!/record=1/.test(location.search)){const T0=performance.now();(function f(){renderAt(((performance.now()-T0)/1000)%DURATION);requestAnimationFrame(f)})()}
+</script></body></html>

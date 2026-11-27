@@ -1,0 +1,24 @@
+<!doctype html><meta charset="utf-8"><title>fig3-red</title>
+<style>html,body{margin:0;background:#FAFAF8;overflow:hidden}canvas{display:block;width:100vw;height:auto}</style>
+<script src="data.js"></script><script src="red.js"></script>
+<script>
+const R = Red, T = 12, BOW_M = 0.15, BOW_B = 0.27;
+const links = [];
+for (let i = 1; i <= 4; i++) {
+  const m = R.arc(R.P[i], R.P[0], BOW_M), b = R.arc(R.P[i], R.P[0], BOW_B);
+  const n = Math.round(m.len / 110), k = Math.max(1, Math.round(140 * T / m.len));
+  links.push({ i, kind: 'm', A: m, color: R.GREEN, w: 7, n, rev: Math.round(n / 4), cyc: k / T, off: i * 0.13 });
+  links.push({ i, kind: 'b', A: b, color: R.ORANGE, w: 4, solid: 0, n: 0, ka: 0.5, off: i * 0.31, cyc: 0 });
+}
+const nodes = [0, 1, 2, 3, 4].map(i => ({ i, r: [34, 26, 18, 18, 18][i], anchor: ['right', 'left', 'left', 'left', 'below'][i], ring: i == 0 ? 1 : 0 }));
+R.setup(T, t => {
+  const out = 1 - R.ease((t - (T - 0.6)) / 0.6);
+  const L = links.map(l => {
+    const s0 = (l.kind == 'm' ? 0.8 : 1.2) + 0.2 * l.i;
+    const draw = R.ease((t - s0) / 0.9);
+    return Object.assign({}, l, { draw, alpha: 1, flow: l.kind == 'm' ? R.ease((t - s0 - 0.9) / 0.4) : 0, kaA: R.ease((t - s0 - 0.9) / 0.4) });
+  });
+  const N = nodes.map(n => Object.assign({}, n, { pop: R.ease((t - 0.1 - 0.18 * n.i) / 0.6), labels: [{ s: R.NAMES[n.i], a: R.ease((t - 0.5 - 0.18 * n.i) / 0.5) }], size: n.i == 0 ? 42 : n.i == 4 ? 38 : 34 }));
+  return { links: L, nodes: N, out, legend: R.ease((t - 0.3) / 0.6) };
+});
+</script>

@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Paso a nivel</title>
+<style>html,body{margin:0;background:#FAFAF8;overflow:hidden}svg{display:block;width:1920px;height:1080px;font-family:"Segoe UI",Arial,sans-serif}</style>
+</head><body>
+<svg id="s" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g id="g"></g></svg>
+<script>
+window.DURATION = 19;
+const CX = 900, CY = 500, S = 1.5, C = 0.866;
+const HX = 280, HY = 240; // ground half-sizes
+const P = (x, y, z = 0) => [CX + (x - y) * C * S, CY + (x + y) * 0.5 * S - z * S];
+const f1 = n => n.toFixed(1);
+const pts = a => a.map(p => f1(p[0]) + "," + f1(p[1])).join(" ");
+const poly = (a, fill, stroke = "#2b2a24", sw = 1.2, extra = "") => `<polygon points="${pts(a)}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round" ${extra}/>`;
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const ease = t => (t = clamp(t), t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+// box with three visible faces: top, +Y face (left), +X face (right)
+function box(x, y, z, dx, dy, dz, tn, sw = 1.1, o = 1) {
+  const g = (a, b, c) => P(a, b, c);
+  return `<g opacity="${o}">` +
+    poly([g(x, y + dy, z), g(x + dx, y + dy, z), g(x + dx, y + dy, z + dz), g(x, y + dy, z + dz)], tn[1], "#2b2a24", sw) +
+    poly([g(x + dx, y, z), g(x + dx, y + dy, z), g(x + dx, y + dy, z + dz), g(x + dx, y, z + dz)], tn[2], "#2b2a24", sw) +
+    poly([g(x, y, z + dz), g(x + dx, y, z + dz), g(x + dx, y + dy, z + dz), g(x, y + dy, z + dz)], tn[0], "#2b2a24", sw) + `</g>`;
+}
+const flat = (x0, y0, x1, y1, fill, z = 0, sw = 1.1, st = "#2b2a24") => poly([P(x0, y0, z), P(x1, y0, z), P(x1, y1, z), P(x0, y1, z)], fill, st, sw);
+let seed = 7; const rnd = () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;
+const T = (top, l, r) => [top, l, r];
+
+// ---------- static ground ----------
+let ground = "";
+(function () {
+  // soil sides
+  const th = 14;
+  ground += poly([P(-HX, HY, 0), P(HX, HY, 0), P(HX, HY, -th), P(-HX, HY, -th)], "#8f7d5a", "#2b2a24", 1.4);
+  ground += poly([P(HX, -HY, 0), P(HX, HY, 0), P(HX, HY, -th), P(HX, -HY, -th)], "#6f6147", "#2b2a24", 1.4);
+  ground += flat(-HX, -HY, HX, HY, "#c4dc92", 0, 1.6);
+  // grass patches and tufts
+  for (let i = 0; i < 42; i++) {
+    const x = (rnd() * 2 - 1) * (HX - 20), y = (rnd() * 2 - 1) * (HY - 20);
+    if (Math.abs(y) < 52 || Math.abs(x) < 40) continue;
+    const [px, py] = P(x, y), r = 18 + rnd() * 26;
+    ground += `<ellipse cx="${f1(px)}" cy="${f1(py)}" rx="${f1(r)}" ry="${f1(r * .5)}" fill="${rnd() < .5 ? "#b9d385" : "#cde39d"}" opacity=".7"/>`;
+  }
+  for (let i = 0; i < 260; i++) {
+    const x = (rnd() * 2 - 1) * (HX - 8), y = (rnd() * 2 - 1) * (HY - 8);
+    if (Math.abs(y) < 46 || Math.abs(x) < 36) continue;
+    const [px, py] = P(x, y);
+    ground += `<path d="M${f1(px)} ${f1(py)} l-2 -6 M${f1(px)} ${f1(py)} l1 -7 M${f1(px)} ${f1(py)} l4 -5" stroke="#7fa24a" stroke-width="1.3" fill="none" stroke-linecap="round" opacity=".75"/>`;
+  }
+  // ballast
+  ground += flat(-28, -HY, 28, HY, "#bdb7aa", 0, 1.2);
+  for (let i = 0; i < 360; i++) {
+    const x = (rnd() * 2 - 1) * 26, y = (rnd() * 2 - 1) * (HY - 3);
+    if (Math.abs(y) < 44) continue;
+    const [px, py] = P(x, y);
+    ground += `<circle cx="${f1(px)}" cy="${f1(py)}" r="1.3" fill="${rnd() < .5 ? "#8e897d" : "#d7d2c6"}"/>`;
+  }
+  // road
+  ground += flat(-HX, -40, HX, 40, "#8d9096", 0, 1.4);
+  for (let x = -HX + 10; x < HX - 20; x += 36) {
+    if (Math.abs(x + 9) < 46) continue;
+    ground += poly([P(x, -1.5), P(x + 20, -1.5), P(x + 20, 1.5), P(x, 1.5)], "#f3efe0", "none", 0);
+  }
+  for (const yy of [-36, 36]) {
+    ground += poly([P(-HX, yy - 1.2), P(-34, yy - 1.2), P(-34, yy + 1.2), P(-HX, yy + 1.2)], "#e8e6dc", "none", 0);
+    ground += poly([P(34, yy - 1.2), P(HX, yy - 1.2), P(HX, yy + 1.2), P(34, yy + 1.2)], "#e8e6dc", "none", 0);
+  }
+  // crossing panels (slightly lighter)
+  ground += flat(-28, -40, 28, 40, "#9da0a6", 0, 1.1);
+  // sleepers
+  for (let y = -HY + 6; y < HY - 4; y += 13) {
+    if (Math.abs(y) < 42) continue;
+    ground += box(-19, y, 0, 38, 5, 2.2, T("#8a6d4b", "#6b5238", "#5a432d"), .8);
+  }
+  // rails
+  for (const rx of [-10, 7.6]) ground += box(rx, -HY, 0, 2.4, 2 * HY, 3.2, T("#b4bac0", "#757b82", "#5b6168"), .9);
+})();
+
+// ---------- helpers for scene objects ----------
+const label = (x, y, text, anchor = "start", fs = 30) => {
+  const w = text.length * fs * 0.54 + 28, h = fs + 18;
+  const rx = anchor === "start" ? x : anchor === "end" ? x - w : x - w / 2;
+  return `<g><rect x="${f1(rx)}" y="${f1(y - h + 8)}" width="${f1(w)}" height="${h}" rx="10" fill="#fff" fill-opacity=".94" stroke="#2b2a24" stroke-width="1.5"/>` +
+    `<text x="${f1(rx + w / 2)}" y="${f1(y + fs * .22 - 2)}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="#211E16">${text}</text></g>`;
+};
+function lamp(px, py, on) {
+  return `<circle cx="${f1(px)}" cy="${f1(py)}" r="${on ? 10 : 8}" fill="${on ? "#ff3030" : "#5b1c1c"}" stroke="#2b2a24" stroke-width="1.2"/>` +
+    (on ? `<circle cx="${f1(px)}" cy="${f1(py)}" r="20" fill="#ff3030" opacity=".28"/><circle cx="${f1(px - 2.5)}" cy="${f1(py - 2.5)}" r="3" fill="#ffd0d0"/>` : "");
+}
+// barrier: post at (px,py), arm toward dirY, angle ang (deg, 0=down)
+function barrier(px, py, dirY, ang, blinkL, blinkR) {
+  let s = "";
+  s += box(px - 3, py - 3, 0, 6, 6, 14, T("#e6e6e0", "#c9cbc8", "#a7aaa8"));
+  s += box(px - 1.8, py - 1.8, 14, 3.6, 3.6, 34, T("#e6e6e0", "#c9cbc8", "#a7aaa8"), .9);
+  // arm
+  const a = ang * Math.PI / 180, L = 46, n = 7;
+  const at = u => P(px, py + dirY * L * u * Math.cos(a), 12 + L * u * Math.sin(a));
+  const p0 = at(0), p1 = at(1);
+  s += `<line x1="${f1(p0[0])}" y1="${f1(p0[1])}" x2="${f1(p1[0])}" y2="${f1(p1[1])}" stroke="#2b2a24" stroke-width="10" stroke-linecap="round"/>`;
+  for (let i = 0; i < n; i++) {
+    const q0 = at(i / n), q1 = at((i + 1) / n);
+    s += `<line x1="${f1(q0[0])}" y1="${f1(q0[1])}" x2="${f1(q1[0])}" y2="${f1(q1[1])}" stroke="${i % 2 ? "#f4f4ee" : "#d62828"}" stroke-width="7"/>`;
+  }
+  const hub = P(px, py, 12);
+  s += `<circle cx="${f1(hub[0])}" cy="${f1(hub[1])}" r="5" fill="#444" stroke="#2b2a24" stroke-width="1"/>`;
+  // crossbuck + lights on mast
+  const m = P(px, py, 38), t = P(px, py, 50);
+  s += `<g transform="translate(${f1(m[0])},${f1(m[1])})"><rect x="-17" y="-4.5" width="34" height="9" rx="1" fill="#f4f4ee" stroke="#2b2a24" stroke-width="1.2" transform="rotate(32)"/><rect x="-17" y="-4.5" width="34" height="9" rx="1" fill="#f4f4ee" stroke="#2b2a24" stroke-width="1.2" transform="rotate(-32)"/></g>`;
+  s += `<rect x="${f1(t[0] - 24)}" y="${f1(t[1] - 11)}" width="48" height="22" rx="11" fill="#3a3b3d" stroke="#2b2a24" stroke-width="1.2"/>`;
+  s += lamp(t[0] - 11, t[1], blinkL) + lamp(t[0] + 11, t[1], blinkR);
+  return s;
+}
+function sensor(x, y, flash) { // flash 0..1
+  let s = box(x - 5, y - 5, 0, 10, 10, 9, T("#f7c948", "#d9a825", "#b88a16"));
+  const o = P(x, y, 13);
+  const k = flash > 0 ? 1 : 0;
+  s += `<circle cx="${f1(o[0])}" cy="${f1(o[1])}" r="7" fill="${k ? "#ffffff" : "#00A3E0"}" stroke="#2b2a24" stroke-width="1.2"/>`;
+  if (flash > 0) {
+    const r = 14 + flash * 56;
+    s += `<ellipse cx="${f1(o[0])}" cy="${f1(o[1] + 8)}" rx="${f1(r)}" ry="${f1(r * .5)}" fill="none" stroke="#F2A900" stroke-width="5" opacity="${f1(1 - flash).replace(/^0\./, ".")}"/>`;
+    s += `<circle cx="${f1(o[0])}" cy="${f1(o[1])}" r="${f1(12 + flash * 10)}" fill="#F2A900" opacity="${(0.55 * (1 - flash)).toFixed(2)}"/>`;
+  }
+  return s;
+}
+function car(cx, cy, col) {
+  const cl = (a, b) => [Math.max(a, -HX), Math.min(b, HX)];
+  const body = T(col[0], col[1], col[2]), gl = T("#e9edf0", "#8fb7cf", "#6f9bb5");
+  const [a0, a1] = cl(cx - 13, cx + 13), [b0, b1] = cl(cx - 7, cx + 7);
+  let s = "";
+  if (a1 > a0) s += box(a0, cy - 7, 1.5, a1 - a0, 14, 6, body);
+  if (b1 > b0) s += box(b0, cy - 6, 7.5, b1 - b0, 12, 5, gl, 1);
+  return s;
+}
+// ---- train: faces in 3D, clipped to the tile slab (|y| <= HY) so it enters/leaves cleanly ----
+const HY_ = HY;
+const clipPl = (p, d) => { const o = []; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length], da = d(a), db = d(b); if (da >= 0) o.push(a); if ((da >= 0) !== (db >= 0)) { const k = da / (da - db); o.push(a.map((v, j) => v + (b[j] - v) * k)); } } return o; };
+const DK = T("#4a4e52", "#33373a", "#26292c");
+function vehicle(ya, yb, loco, coupler) {
+  const w = 12.5, z0 = 10, F = [], xs = w + .05;
+  const add = (p, fill, st = "#2b2a24", sw = 1) => F.push([p, fill, st, sw]);
+  const bx = (x0, x1, y0, y1, za, zb, tn, sw = .9) => {
+    add([[x0, y1, za], [x1, y1, za], [x1, y1, zb], [x0, y1, zb]], tn[1], "#2b2a24", sw);
+    add([[x1, y0, za], [x1, y1, za], [x1, y1, zb], [x1, y0, zb]], tn[2], "#2b2a24", sw);
+    add([[x0, y0, zb], [x1, y0, zb], [x1, y1, zb], [x0, y1, zb]], tn[0], "#2b2a24", sw);
+  };
+  const side = (pts, fill, st = "#2b2a24", sw = .9) => add(pts.map(([y, z]) => [xs, y, z]), fill, st, sw);
+  const prof = loco ? [[ya, 40], [yb - 16, 40], [yb - 5, 28.5], [yb, 28.5]] : [[ya, 36], [yb, 36]];
+  const hz = y => { for (let i = 0; i < prof.length - 1; i++) { const [a, za] = prof[i], [b, zb] = prof[i + 1]; if (y <= b) return za + (zb - za) * (y - a) / (b - a); } return prof[prof.length - 1][1]; };
+  const tn = loco ? T("#7d909d", "#5b6c79", "#465560") : T("#f5f6f2", "#dde0dd", "#c0c5c4");
+  // bogies, wheels
+  for (const c of [ya + 10, yb - 10]) {
+    bx(-9, 9, c - 8, c + 8, 5.5, 9.5, DK, .8);
+    for (const yc of [c - 4.5, c + 4.5]) {
+      const ring = r => Array.from({ length: 14 }, (_, i) => { const a = i / 14 * 2 * Math.PI; return [10.6, yc + r * Math.cos(a), 7.2 + r * Math.sin(a)]; });
+      add(ring(4), "#26282a", "#0f1011", .8); add(ring(1.7), "#9aa1a6", "none", 0);
+    }
+  }
+  if (coupler) bx(-2.5, 2.5, ya - 4.5, ya + .5, 13, 16.5, DK, .8);
+  // body: front, side, top segments
+  const zf = prof[prof.length - 1][1];
+  add([[-w, yb, z0], [w, yb, z0], [w, yb, zf], [-w, yb, zf]], tn[1], "#2b2a24", 1.3);
+  add([[w, ya, z0], [w, yb, z0], ...prof.slice().reverse().map(([y, z]) => [w, y, z])], tn[2], "#2b2a24", 1.3);
+  for (let i = 0; i < prof.length - 1; i++) {
+    const [a, za] = prof[i], [b, zb] = prof[i + 1];
+    add([[-w, a, za], [w, a, za], [w, b, zb], [-w, b, zb]], za === zb ? tn[0] : "#8a9ba7", "#2b2a24", 1.3);
+  }
+  // side decals
+  side([[ya, 10], [yb, 10], [yb, 13], [ya, 13]], "#3b4147", "none", 0);
+  side([[ya, 14.5], [yb, 14.5], [yb, 17.5], [ya, 17.5]], "#84BD00", "none", 0);
+  if (loco) {
+    side([[yb - 30, 24], [yb - 9, 24], [yb - 9, 29.3], [yb - 18, 37], [yb - 30, 37]], "#8fc6e2");
+    side([[ya + 4, 22], [ya + 13, 22], [ya + 13, 34], [ya + 4, 34]], "#8fc6e2");
+    for (let k = 0; k < 5; k++) side([[ya + 18 + k * 3.4, 21], [ya + 20 + k * 3.4, 21], [ya + 20 + k * 3.4, 34], [ya + 18 + k * 3.4, 34]], "#2e3943", "none", 0);
+    const sl = s => [yb - 16 + 11 * s, 40 - 11.5 * s];
+    add([[-9, .12], [9, .12], [9, .82], [-9, .82]].map(([x, s]) => [x, ...sl(s)]), "#9fd0e8", "#2b2a24", 1);
+    add([[-w, yb, 10.2], [w, yb, 10.2], [w, yb, 14], [-w, yb, 14]], "#84BD00", "none", 0);
+    for (const x of [-9, 4.5]) add([[x, yb, 17], [x + 4.5, yb, 17], [x + 4.5, yb, 21], [x, yb, 21]], "#fff3b0", "#2b2a24", .8);
+  } else {
+    for (let k = 0; k < 3; k++) { const a = ya + 15 + k * 9.2; side([[a, 22], [a + 7, 22], [a + 7, 32], [a, 32]], "#8fc6e2"); }
+    for (const a of [ya + 4, yb - 11]) { side([[a, 11], [a + 7, 11], [a + 7, 33], [a, 33]], "#a7b0b5"); side([[a + 1.5, 21], [a + 5.5, 21], [a + 5.5, 31], [a + 1.5, 31]], "#8fc6e2", "#2b2a24", .7); }
+  }
+  // roof gear
+  if (loco) { bx(-6, 6, ya + 8, ya + 20, 40, 42.5, T("#9aa3a9", "#7d868c", "#656d73"), .9); bx(-6, 6, ya + 24, ya + 36, 40, 42.5, T("#9aa3a9", "#7d868c", "#656d73"), .9); }
+  else for (const a of [ya + 8, ya + 31]) bx(-6.5, 6.5, a, a + 11, 36, 39, T("#d6dadc", "#b9bec1", "#9fa5a8"), .9);
+  // cut cap at the front edge of the tile
+  if (yb > HY_ && ya < HY_) { const zt = hz(HY_); add([[-w, HY_, z0], [w, HY_, z0], [w, HY_, zt], [-w, HY_, zt]], tn[1], "#2b2a24", 1.3); }
+  let s = "";
+  for (const [p, fill, st, sw] of F) {
+    let q = clipPl(p, v => HY_ - v[1]); q = clipPl(q, v => v[1] + HY_);
+    if (q.length >= 3) s += poly(q.map(v => P(v[0], v[1], v[2])), fill, st, sw);
+  }
+  return s;
+}
+// painter's order: a is behind b if it lies fully at smaller x or smaller y (viewer at +x,+y)
+function paint(items) {
+  const n = items.length, bef = (a, b) => a[1] <= b[0] + .01 || a[3] <= b[2] + .01;
+  const ind = new Array(n).fill(0), adj = items.map(() => []);
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+    const ib = bef(items[i][0], items[j][0]), jb = bef(items[j][0], items[i][0]);
+    if (ib && !jb) { adj[i].push(j); ind[j]++; } else if (jb && !ib) { adj[j].push(i); ind[i]++; }
+  }
+  const key = i => items[i][0][0] + items[i][0][1] + items[i][0][2] + items[i][0][3];
+  const done = new Array(n).fill(false), out = [];
+  for (let k = 0; k < n; k++) {
+    let b = -1;
+    for (let i = 0; i < n; i++) if (!done[i] && ind[i] === 0 && (b < 0 || key(i) < key(b))) b = i;
+    if (b < 0) for (let i = 0; i < n; i++) if (!done[i] && (b < 0 || key(i) < key(b))) b = i;
+    done[b] = true; out.push(items[b][1]); for (const j of adj[b]) ind[j]--;
+  }
+  return out;
+}
+
+// ---------- timeline ----------
+const V = 42, TL = 168;
+const headY = t => -252.6 + V * t;
+const tA = 0.9;                              // nose reaches Sensor A (y=-215)
+const tB = (118 + TL + 252.6) / V;           // tail clears Sensor B (y=110)
+const tRise = tB + .3;
+const lowerF = t => ease((t - tA - .3) / 1.5) - ease((t - tRise) / 1.5);
+const blinkOn = t => t >= tA && t <= tRise + 1.5;
+const carX = (t, delay, tArr, stop, tRel) => { // eastbound coords, moves +x
+  const tt = t - delay; if (tt < 0) return -300;
+  if (t < tRel) { const u = clamp(tt / tArr); return -300 + (stop + 300) * (1 - (1 - u) * (1 - u)); }
+  const d = t - tRel; return stop + (d < 1 ? 40 * d * d : 40 + 160 * (d - 1));
+};
+
+const PULSE = [[3.9, 5.3], [14.7, 16.1]];
+const fiber = [P(120, 74, .5), P(HX, 74, .5), [1470, 940]];
+const seg = []; let flen = 0;
+for (let i = 1; i < fiber.length; i++) { const d = Math.hypot(fiber[i][0] - fiber[i - 1][0], fiber[i][1] - fiber[i - 1][1]); seg.push(d); flen += d; }
+const fiberAt = u => { let d = u * flen; for (let i = 0; i < seg.length; i++) { if (d <= seg[i]) { const k = d / seg[i]; return [fiber[i][0] + (fiber[i + 1][0] - fiber[i][0]) * k, fiber[i][1] + (fiber[i + 1][1] - fiber[i][1]) * k]; } d -= seg[i]; } return fiber[fiber.length - 1]; };
+
+function bell(x, y, t, active) {
+  const k = active ? 1 + 0.12 * Math.sin(t * 14) : 1;
+  let s = `<g transform="translate(${x},${y}) scale(${(2.2 * k).toFixed(3)})">`;
+  if (active) for (const sg of [-1, 1]) for (let i = 0; i < 2; i++) {
+    const ph = ((t * 1.6 + i * .5) % 1);
+    s += `<path d="M${sg * (11 + ph * 7)} -5 q${sg * 4} 5 0 10" stroke="#F2A900" stroke-width="1.6" fill="none" opacity="${(1 - ph).toFixed(2)}" stroke-linecap="round"/>`;
+  }
+  s += `<path d="M-8 6 Q-8 -8 0 -10 Q8 -8 8 6 Z" fill="${active ? "#F2A900" : "#c9c9c4"}" stroke="#2b2a24" stroke-width="1.2"/><circle cx="0" cy="9" r="2.4" fill="#2b2a24"/><rect x="-10" y="5" width="20" height="2.4" rx="1" fill="${active ? "#F2A900" : "#c9c9c4"}" stroke="#2b2a24" stroke-width="1"/></g>`;
+  return s;
+}
+
+window.renderAt = function (t) {
+  const items = [];
+  const add = (b, s) => items.push([b, s]);
+  const lf = lowerF(t), ang = 72 * (1 - lf);
+  const bl = blinkOn(t), alt = Math.floor(Math.max(0, t - tA) / 0.5) % 2;
+
+  add([-53, -47, 43, 49], barrier(-50, 46, -1, ang, bl && alt === 0, bl && alt === 1));
+  add([47, 53, -49, -43], barrier(50, -46, 1, ang, bl && alt === 1, bl && alt === 0));
+
+  const fl = (th) => { const u = (t - th) / 1.0; return u >= 0 && u < 1 ? u : 0; };
+  add([17, 27, -220, -210], sensor(22, -215, fl(tA)));
+  add([-27, -17, 105, 115], sensor(-22, 110, fl(tB)));
+
+  // train: loco + 2 cars, each its own painter item
+  const hy = headY(t);
+  [[hy - 56, hy, true, true], [hy - 112, hy - 60, false, true], [hy - 168, hy - 116, false, false]].forEach(([ya, yb, lo, cp]) => {
+    const y0 = Math.max(ya - 5, -HY_), y1 = Math.min(yb, HY_);
+    if (y1 > y0) add([-13, 13, y0, y1], vehicle(ya, yb, lo, cp));
+  });
+
+  // cars on the road
+  const E = [[0, 3.4, -68, 14.5, ["#d94a3d", "#b83b30", "#92301f"]], [.9, 3.2, -100, 15.0, ["#e8c547", "#c7a52f", "#9c8223"]]];
+  for (const [d, ta, st, tr, col] of E) { const x = carX(t, d, ta, st, tr); add([x - 13, x + 13, 13, 27], car(x, 20, col)); }
+  const W = [[.5, 3.4, -68, 14.8, ["#3f7fc4", "#2f66a1", "#254f7f"]], [1.3, 3.2, -100, 15.3, ["#8e9aa6", "#74808c", "#5a6570"]]];
+  for (const [d, ta, st, tr, col] of W) { const x = -carX(t, d, ta, st, tr); add([x - 13, x + 13, -27, -13], car(x, -20, col)); }
+
+  // cabinet
+  const cx = 90, cy = 62, cw = 30, cd = 24, ch = 52;
+  let cab = box(cx, cy, 0, cw, cd, ch, T("#c9cdd0", "#aeb3b7", "#8d9296"), 1.4);
+  const yf = cy + cd, xf = cx + cw;
+  cab += `<line x1="${f1(P(cx + cw / 2, yf, 2)[0])}" y1="${f1(P(cx + cw / 2, yf, 2)[1])}" x2="${f1(P(cx + cw / 2, yf, ch - 2)[0])}" y2="${f1(P(cx + cw / 2, yf, ch - 2)[1])}" stroke="#2b2a24" stroke-width="1.6"/>`;
+  cab += poly([P(cx + 3, yf, 4), P(cx + cw - 3, yf, 4), P(cx + cw - 3, yf, ch - 4), P(cx + 3, yf, ch - 4)], "none", "#5e6367", 1);
+  const hd = P(cx + cw / 2 + 3, yf, 26);
+  cab += `<rect x="${f1(hd[0] - 1.5)}" y="${f1(hd[1] - 5)}" width="3" height="10" rx="1.5" fill="#2b2a24"/>`;
+  for (let i = 0; i < 6; i++) cab += `<line x1="${f1(P(xf, cy + 4, 34 + i * 2.8)[0])}" y1="${f1(P(xf, cy + 4, 34 + i * 2.8)[1])}" x2="${f1(P(xf, cy + cd - 4, 34 + i * 2.8)[0])}" y2="${f1(P(xf, cy + cd - 4, 34 + i * 2.8)[1])}" stroke="#4d5256" stroke-width="1.5"/>`;
+  cab += poly([P(xf, cy + 2, 5), P(xf, cy + 9, 5), P(xf, cy + 9, 9), P(xf, cy + 2, 9)], "#84BD00", "#2b2a24", .8);
+  // 5G mast on top
+  const mb = P(cx + 15, cy + 12, ch), mt = P(cx + 15, cy + 12, ch + 46);
+  cab += `<line x1="${f1(mb[0])}" y1="${f1(mb[1])}" x2="${f1(mt[0])}" y2="${f1(mt[1])}" stroke="#2b2a24" stroke-width="5" stroke-linecap="round"/><line x1="${f1(mb[0])}" y1="${f1(mb[1])}" x2="${f1(mt[0])}" y2="${f1(mt[1])}" stroke="#9aa0a6" stroke-width="2.6" stroke-linecap="round"/>`;
+  cab += box(cx + 12.5, cy + 9.5, ch + 30, 5, 5, 20, T("#f2f2ee", "#d6d9d8", "#b7bcbc"), 1);
+  const an = P(cx + 15, cy + 12, ch + 52);
+  let pulseAct = 0;
+  for (const [a, b] of PULSE) if (t >= a - .1 && t < a + .8) pulseAct = (t - (a - .1)) / .9;
+  cab += `<circle cx="${f1(an[0])}" cy="${f1(an[1])}" r="4" fill="#84BD00" stroke="#2b2a24" stroke-width="1"/>`;
+  if (pulseAct > 0) for (let i = 0; i < 3; i++) { const ph = (pulseAct * 1.3 + i * .33) % 1, r = 10 + ph * 34; cab += `<path d="M${f1(an[0] - r * .7)} ${f1(an[1] - r * .7)} A${f1(r)} ${f1(r)} 0 0 1 ${f1(an[0] + r * .7)} ${f1(an[1] - r * .7)}" stroke="#84BD00" stroke-width="3" fill="none" opacity="${(1 - ph).toFixed(2)}" stroke-linecap="round"/>`; }
+  add([cx, cx + cw, cy, cy + cd], cab);
+
+  // pole camera
+  const px = 36, py = 70;
+  let cam = box(px - 2, py - 2, 0, 4, 4, 62, T("#9aa0a6", "#7c8288", "#5f656b"), 1);
+  const ct = P(px, py, 66);
+  cam += `<polygon points="${pts([P(px, py, 62), P(-14, 6, 0), P(14, 14, 0)])}" fill="#00A3E0" opacity=".13"/>`;
+  cam += box(px - 7, py - 5, 62, 12, 9, 8, T("#4b5157", "#363b40", "#2a2e32"), 1.1);
+  cam += `<circle cx="${f1(ct[0] - 8)}" cy="${f1(ct[1] + 5)}" r="3.4" fill="#00A3E0" stroke="#2b2a24" stroke-width="1"/>`;
+  add([px - 7, px + 5, py - 5, py + 4], cam);
+
+  // bell
+  const bp = P(50, -46, 84);
+  add([47, 53, -49, -43], bell(f1(bp[0] + 6), f1(bp[1] - 14), t, bl));
+
+  // ---- compose ----
+  let out = ground;
+
+  // fiber (ground) drawn after ground, before objects
+  const fp = fiber.map(p => f1(p[0]) + "," + f1(p[1])).join(" ");
+  out += `<polyline points="${fp}" fill="none" stroke="#2b2a24" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/>`;
+  out += `<polyline points="${fp}" fill="none" stroke="#84BD00" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+  out += `<polyline points="${fp}" fill="none" stroke="#e6f6c4" stroke-width="2" stroke-dasharray="3 22" stroke-dashoffset="${f1(-t * 40)}" stroke-linecap="round" opacity=".7"/>`;
+  for (const [a, b] of PULSE) if (t >= a && t < b) {
+    const u = ease((t - a) / (b - a));
+    for (let k = 0; k < 5; k++) { const uu = Math.max(0, u - k * .02); const q = fiberAt(uu); out += `<circle cx="${f1(q[0])}" cy="${f1(q[1])}" r="${14 - k * 2}" fill="#84BD00" opacity="${(0.9 - k * .17).toFixed(2)}" ${k ? "" : 'stroke="#fff" stroke-width="3"'}/>`; }
+  }
+
+  for (const d of paint(items)) out += d;
+
+  // tags
+  const sA = P(22, -215, 14), sB = P(-22, 110, 14);
+  out += label(sA[0] + 40, sA[1] - 40, "Sensor A", "start");
+  out += label(sB[0] - 50, sB[1] + 10, "Sensor B", "end");
+  const cb = P(cx + 15, cy + cd, 0);
+  out += label(cb[0] - 40, cb[1] + 50, "Gabinete", "end");
+
+  // CCO panel
+  const px0 = 1470, py0 = 840, pw = 430, ph = 210;
+  const crowded = t >= 5.3 && t < 16.1;
+  const mix = clamp((t - 5.3) / .3) - clamp((t - 16.1) / .3);
+  out += `<rect x="${px0}" y="${py0}" width="${pw}" height="${ph}" rx="16" fill="#fff" stroke="#2b2a24" stroke-width="2"/>`;
+  out += `<rect x="${px0 + 22}" y="${py0 + 20}" width="62" height="42" rx="5" fill="#2b2f33" stroke="#2b2a24" stroke-width="2"/><rect x="${px0 + 28}" y="${py0 + 26}" width="50" height="30" fill="#1d3b2a"/><polyline points="${px0 + 31},${py0 + 49} ${px0 + 42},${py0 + 40} ${px0 + 52},${py0 + 46} ${px0 + 64},${py0 + 32} ${px0 + 75},${py0 + 36}" fill="none" stroke="#84BD00" stroke-width="2.5"/><rect x="${px0 + 44}" y="${py0 + 62}" width="18" height="8" fill="#2b2f33"/><rect x="${px0 + 34}" y="${py0 + 70}" width="38" height="6" rx="2" fill="#2b2f33"/>`;
+  out += `<text x="${px0 + 104}" y="${py0 + 54}" font-size="34" font-weight="700" fill="#211E16">CCO · SCADA</text>`;
+  out += `<line x1="${px0 + 22}" y1="${py0 + 98}" x2="${px0 + pw - 22}" y2="${py0 + 98}" stroke="#DADAD8" stroke-width="2"/>`;
+  out += `<circle cx="${px0 + 36}" cy="${py0 + 148}" r="11" fill="${crowded ? "#F2A900" : "#84BD00"}"/>`;
+  out += `<g opacity="${(1 - mix).toFixed(2)}"><text x="${px0 + 62}" y="${py0 + 160}" font-size="34" font-weight="600" fill="#211E16">Cruce libre</text></g>`;
+  out += `<g opacity="${mix.toFixed(2)}"><text x="${px0 + 62}" y="${py0 + 142}" font-size="31" font-weight="600" fill="#211E16">Barrera baja</text><text x="${px0 + 62}" y="${py0 + 182}" font-size="31" font-weight="600" fill="#4A4B47">tren en el cruce</text></g>`;
+
+  // caption
+  out += `<text x="48" y="1030" font-size="32" fill="#4A4B47">La barrera la maneja el controlador local; la red solo observa</text>`;
+
+  document.getElementById("g").innerHTML = out;
+};
+renderAt(0);
+if (!/record=1/.test(location.search)) {
+  const t0 = performance.now();
+  const loop = () => { renderAt(((performance.now() - t0) / 1000) % DURATION); requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+}
+</script></body></html>
