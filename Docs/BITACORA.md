@@ -1,5 +1,18 @@
 # Bitácora
 
+## 2026-11-27 (tarde) · Animaciones terminadas en Slides
+
+**Qué se hizo**
+- Animaciones finales a 30 fps insertadas en la presentación: 4 (diagrama de línea), 7 (andenes), 8 (recorrido satelital en 2,01:1), 15 (estrella doble), 18 (conexión de un paso a nivel a la WAN, A1/A4), 19 (tren, la barrera no depende de la red), 22 (día normal y caída del MPLS), 24 (corte del MPLS y caída de Retiro) y 29 (cierre: una WAN con QoS y respaldo).
+- Borrados los recuadros de relleno debajo de cada animación; textos laterales y pies reescritos para explicar lo que se ve.
+- GIF viejos mandados a la papelera de Drive; en `content/animaciones/25fps/` quedan solo los que se usan.
+
+**Decisiones de Facu**
+- Foco en la WAN (no en SCADA, LoRa ni el controlador SIL). Ninguna diapositiva repite animación. Cada GIF llena su recuadro.
+
+**Por dónde seguir**
+- Revisar la presentación en modo presentador. El pptx muestra «Hay cambios no guardados en Drive» (Slides sigue sincronizando con el .pptx).
+
 ## 2026-11-27 · Animaciones para la presentación
 
 **Qué se hizo**
