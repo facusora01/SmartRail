@@ -1,0 +1,177 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>fig04-ramal</title>
+<style>html,body{margin:0;background:#FAFAF8;overflow:hidden}canvas{display:block;width:1920px;height:1080px}</style></head>
+<body><canvas id="c" width="1920" height="1080"></canvas>
+<script src="fig04-data.js"></script>
+<script>
+window.DURATION = 18;
+const cv = document.getElementById('c'), g = cv.getContext('2d');
+const F = '"Segoe UI", Arial, sans-serif';
+const INK = '#211E16', SEC = '#4A4B47', GREY = '#DADAD8', BG = '#FAFAF8', MUTE = '#8B8C87';
+const COL = { g: '#84BD00', r: '#8C1D2F', y: '#F2B705' };
+const CYAN = '#0088CC', ORANGE = '#F2A900', WARN = '#8C1D2F';
+const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const outC = x => 1 - Math.pow(1 - x, 3);
+const back = x => { const c = 1.5; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const seg = (t, a, b) => cl((t - a) / (b - a));
+
+// geometry
+const X0 = 130, X4 = 1790, KM = 312.47, PX = (X4 - X0) / KM;
+const kx = km => X0 + km * PX;
+const LY = 330, BASE = 680, SQ = 18, STEP = 20, RY = 378;
+const ST = [
+  { n: 'Retiro', km: 0, col: CYAN, sub: 'CCO · data center', p: 200, c: 40, x: 30, w: 340 },
+  { n: 'Campana', km: 80.04, col: SEC, sub: 'estación regional', p: 30, c: 12, x: 385, w: 340 },
+  { n: 'San Pedro', km: 170.18, col: SEC, sub: 'sin nodo de fibra REFEFO', warn: 1, p: 25, c: 10, x: 850, w: 370 },
+  { n: 'San Nicolás', km: 237.65, col: SEC, sub: 'estación regional', p: 40, c: 16, x: 1232, w: 320 },
+  { n: 'Rosario', km: 312.47, col: ORANGE, sub: 'respaldo del CCO', p: 120, c: 30, x: 1575, w: 310 },
+];
+const SB = ST.map(s => s.km);
+const TNAME = ['Retiro–Campana', 'Campana–San Pedro', 'San Pedro–San Nicolás', 'San Nicolás–Rosario'];
+const tramoOf = km => { let k = 0; while (k < 3 && km >= SB[k + 1]) k++; return k; };
+const TW0 = [7, 8.5, 10, 11.5], TD = 1.5;           // crossing stack windows
+const CARD0 = [2, 3, 4, 5, 6];                       // card pop times
+
+// squares: per 5-km bin, stacked bottom-up in km order
+const bins = {};
+PANS.slice().sort((a, b) => a[0] - b[0]).forEach(([km, c]) => {
+  const b = Math.min(62, Math.floor(km / 5)); (bins[b] = bins[b] || []).push({ km, c });
+});
+const SQS = [];
+Object.keys(bins).forEach(b => bins[b].forEach((q, i) => {
+  const tr = tramoOf(q.km), f = cl((q.km - SB[tr]) / (SB[tr + 1] - SB[tr]));
+  SQS.push({ x: kx(b * 5 + 2.5), y: BASE - (i + 1) * STEP + (STEP - SQ) / 2, c: q.c, tr, t: TW0[tr] + f * (TD - 0.35) });
+}));
+
+function rr(x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+function txt(s, x, y, size, col, w = 400, al = 'left') { g.font = `${w} ${size}px ${F}`; g.fillStyle = col; g.textAlign = al; g.textBaseline = 'alphabetic'; g.fillText(s, x, y); }
+function tw(s, size, w) { g.font = `${w} ${size}px ${F}`; return g.measureText(s).width; }
+function person(x, y, col) { g.fillStyle = col; g.beginPath(); g.arc(x, y - 14, 6, 0, 7); g.fill(); g.beginPath(); g.moveTo(x - 11, y + 2); g.quadraticCurveTo(x - 11, y - 6, x, y - 6); g.quadraticCurveTo(x + 11, y - 6, x + 11, y + 2); g.closePath(); g.fill(); }
+function cam(x, y, col) { g.fillStyle = col; rr(x - 12, y - 16, 17, 14, 3); g.fill(); g.beginPath(); g.moveTo(x + 7, y - 12); g.lineTo(x + 14, y - 17); g.lineTo(x + 14, y - 1); g.lineTo(x + 7, y - 6); g.closePath(); g.fill(); }
+
+function card(s, i, t) {
+  const p = seg(t, CARD0[i], CARD0[i] + .7); if (p <= 0) return;
+  const sx = kx(s.km), top = 28, h = 196, a = cl(p * 1.6), sc = .94 + .06 * back(p), dy = (1 - outC(p)) * 18;
+  g.save(); g.globalAlpha *= a;
+  g.strokeStyle = s.col; g.lineWidth = 3; g.beginPath(); g.moveTo(sx, top + h + dy); g.lineTo(sx, LY - 24); g.stroke();
+  g.translate(sx, top + h / 2 + dy); g.scale(sc, sc); g.translate(-sx, -(top + h / 2));
+  g.shadowColor = 'rgba(33,30,22,.14)'; g.shadowBlur = 16; g.shadowOffsetY = 5;
+  g.fillStyle = '#fff'; rr(s.x, top, s.w, h, 16); g.fill(); g.shadowColor = 'transparent';
+  g.strokeStyle = GREY; g.lineWidth = 1.5; rr(s.x, top, s.w, h, 16); g.stroke();
+  g.fillStyle = s.col; g.save(); rr(s.x, top, s.w, h, 16); g.clip(); g.fillRect(s.x, top, s.w, 8); g.restore();
+  const tx = s.x + 24;
+  txt(s.n, tx, top + 50, 34, s.col === SEC ? INK : s.col, 700);
+  txt(s.sub, tx, top + 88, 24, s.warn ? WARN : SEC, s.warn ? 600 : 400);
+  person(tx + 12, top + 132, SEC); txt(s.p + ' personas', tx + 38, top + 132, 26, INK, 600);
+  cam(tx + 12, top + 170, SEC); txt(s.c + ' cámaras', tx + 38, top + 170, 26, INK, 600);
+  g.restore();
+}
+
+function render(t) {
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 1920, 1080);
+  g.fillStyle = BG; g.fillRect(0, 0, 1920, 1080);
+  const fade = 1 - ease(seg(t, 17.2, 18));
+  g.globalAlpha = fade;
+  const lp = ease(seg(t, 0, 2)), lx = X0 + (X4 - X0) * lp;
+
+  // band shading (alternate tramos) + station guides
+  for (let i = 0; i < 4; i += 2) {
+    const a = seg(t, TW0[i] - .5, TW0[i]);
+    if (a > 0) { g.fillStyle = `rgba(33,30,22,${.04 * a})`; g.fillRect(kx(SB[i]), 436, kx(SB[i + 1]) - kx(SB[i]), BASE - 436 + 92); }
+  }
+  ST.forEach((s, i) => {
+    const a = seg(t, CARD0[i] + .2, CARD0[i] + .8);
+    if (a > 0) { g.globalAlpha = fade * a; g.strokeStyle = GREY; g.lineWidth = 2; g.setLineDash([3, 9]); g.beginPath(); g.moveTo(kx(s.km), LY + 20); g.lineTo(kx(s.km), BASE + 92); g.stroke(); g.setLineDash([]); g.globalAlpha = fade; }
+  });
+
+  // rail
+  g.lineCap = 'round'; g.strokeStyle = SEC; g.lineWidth = 12;
+  g.beginPath(); g.moveTo(X0, LY); g.lineTo(lx, LY); g.stroke();
+  g.strokeStyle = BG; g.lineWidth = 3; g.setLineDash([2, 22]); g.lineCap = 'butt';
+  g.beginPath(); g.moveTo(X0, LY); g.lineTo(lx, LY); g.stroke(); g.setLineDash([]); g.lineCap = 'round';
+
+  // tramo distance pills
+  for (let i = 0; i < 4; i++) {
+    const mx = (kx(SB[i]) + kx(SB[i + 1])) / 2; if (lx < mx + 40) continue;
+    const a = cl((lx - mx - 40) / 120), d = [80, 90, 68, 75][i];
+    g.save(); g.globalAlpha = fade * a; const w = 118, h = 46, y = LY - 23;
+    g.fillStyle = '#fff'; rr(mx - w / 2, y, w, h, 23); g.fill(); g.strokeStyle = SEC; g.lineWidth = 2.5; rr(mx - w / 2, y, w, h, 23); g.stroke();
+    txt(d + ' km', mx, y + 32, 28, INK, 700, 'center'); g.restore();
+  }
+
+  // ruler
+  const ra = seg(t, .5, 1.8);
+  if (ra > 0) {
+    g.save(); g.globalAlpha = fade * ra;
+    g.strokeStyle = '#A9A9A5'; g.lineWidth = 2; g.lineCap = 'butt'; g.beginPath(); g.moveTo(X0, RY); g.lineTo(X4, RY); g.stroke();
+    for (let k = 0; k <= 310; k += 10) { const big = k % 50 === 0; g.beginPath(); g.moveTo(kx(k), RY); g.lineTo(kx(k), RY + (big ? 16 : 9)); g.stroke(); }
+    for (let k = 50; k <= 300; k += 50) { if (SB.some(b => Math.abs(b - k) < 12)) continue; txt(k, kx(k), RY + 42, 24, MUTE, 400, 'center'); }
+    txt('km', X0 - 54, RY + 42, 24, MUTE, 400, 'center');
+    g.restore();
+  }
+  // station markers + km labels
+  ST.forEach((s, i) => {
+    const p = seg(t, CARD0[i], CARD0[i] + .5); if (p <= 0) return;
+    const x = kx(s.km); g.save(); g.globalAlpha = fade * p;
+    g.fillStyle = '#fff'; g.strokeStyle = s.col; g.lineWidth = 6; const r = 17 * (.7 + .3 * back(p));
+    g.beginPath(); g.arc(x, LY, r, 0, 7); g.fill(); g.stroke();
+    g.fillStyle = s.col; g.beginPath(); g.arc(x, LY, 6, 0, 7); g.fill();
+    txt([0,80,170,238,313][i], x, RY + 42, 28, INK, 700, 'center');
+    g.restore();
+  });
+
+  // crossings
+  const cnt = { g: 0, r: 0, y: 0 }, trc = [0, 0, 0, 0];
+  SQS.forEach(s => {
+    const p = seg(t, s.t, s.t + .35); if (p <= 0) return;
+    cnt[s.c]++; trc[s.tr]++;
+    g.save(); g.globalAlpha = fade * cl(p * 2.5); const y = s.y - (1 - outC(p)) * 40;
+    g.fillStyle = COL[s.c]; rr(s.x - SQ / 2, y, SQ, SQ, 4); g.fill(); g.restore();
+  });
+  const ba = seg(t, 6.6, 7.2);
+  if (ba > 0) { g.save(); g.globalAlpha = fade * ba; g.strokeStyle = '#A9A9A5'; g.lineWidth = 2; g.beginPath(); g.moveTo(X0, BASE + 3); g.lineTo(X4, BASE + 3); g.stroke(); g.restore(); }
+  for (let i = 0; i < 4; i++) {
+    const a = seg(t, TW0[i] + .15, TW0[i] + .5); if (a <= 0) continue;
+    const mx = (kx(SB[i]) + kx(SB[i + 1])) / 2;
+    g.save(); g.globalAlpha = fade * a;
+    txt(trc[i] + ' cruces', mx, BASE + 52, 34, INK, 700, 'center');
+    txt(TNAME[i], mx, BASE + 86, 24, SEC, 400, 'center');
+    g.restore();
+  }
+
+  // big counter + legend
+  const ca = seg(t, 6.6, 7.4);
+  if (ca > 0) {
+    const tot = cnt.g + cnt.r + cnt.y, Y = 858;
+    g.save(); g.globalAlpha = fade * ca;
+    txt(String(tot), 70, Y, 88, INK, 700);
+    const nw = tw('193', 88, 700);
+    txt('pasos a nivel', 70 + nw + 20, Y, 40, SEC, 400);
+    let x = 800;
+    [['g', cnt.g, 'protegidos'], ['r', cnt.r, 'sin barrera'], ['y', cnt.y, 'sin dato']].forEach(([c, n, lab]) => {
+      g.fillStyle = COL[c]; rr(x, Y - 30, 30, 30, 6); g.fill();
+      const w1 = tw(String(n), 36, 700);
+      txt(String(n), x + 42, Y, 36, INK, 700);
+      txt(lab, x + 42 + w1 + 10, Y, 30, SEC, 400);
+      x += 42 + w1 + 10 + tw(lab, 30, 400) + 48;
+    });
+    g.restore();
+  }
+
+  // summary chips
+  [['37', 'cercanos', '(fibra a su estación)', CYAN, 70], ['156', 'lejanos', '(Internet / 5G)', SEC, 800]].forEach(([n, a, b, col, x], i) => {
+    const p = seg(t, 13.4 + i * .9, 14.3 + i * .9); if (p <= 0) return;
+    g.save(); g.globalAlpha = fade * cl(p * 1.6); g.translate(0, (1 - outC(p)) * 16);
+    const wn = tw(n, 36, 700), wa = tw(a, 30, 700), wb = tw(b, 30, 400);
+    const w = 26 + wn + 14 + wa + 12 + wb + 26, h = 56, y = 876;
+    g.fillStyle = col; rr(x, y, w, h, 28); g.fill();
+    let cx = x + 26; txt(n, cx, y + 40, 36, '#fff', 700); cx += wn + 14; txt(a, cx, y + 39, 30, '#fff', 700); cx += wa + 12; txt(b, cx, y + 39, 30, '#fff', 400);
+    g.restore();
+  });
+  ST.forEach((s, i) => { g.save(); g.globalAlpha = fade; card(s, i, t); g.restore(); });
+  g.globalAlpha = 1;
+}
+window.renderAt = t => render(t);
+render(0);
+if (!/record=1/.test(location.search)) { const T0 = performance.now(); (function loop() { render(((performance.now() - T0) / 1000) % DURATION); requestAnimationFrame(loop); })(); }
+</script></body></html>

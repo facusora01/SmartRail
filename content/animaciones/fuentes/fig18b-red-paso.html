@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Paso a nivel tipo: la red solo observa</title>
+<style>html,body{margin:0;background:#FAFAF8;overflow:hidden}svg{display:block;width:1920px;height:1080px;font-family:"Segoe UI",Arial,sans-serif}</style>
+</head><body>
+<svg id="s" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+<defs><filter id="sh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#211E16" flood-opacity=".16"/></filter></defs>
+<rect width="1920" height="1080" fill="#FAFAF8"/>
+<g id="g"></g>
+</svg>
+<script>
+window.DURATION = 16;
+const INK = "#211E16", INK2 = "#4A4B47", GREEN = "#84BD00", GREEND = "#5E8A00", ORANGE = "#F2A900", ORANGED = "#B77F00", CYAN = "#00A3E0", GREY = "#DADAD8", OUT = "#2b2a24";
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const sm = t => (t = clamp(t), t * t * (3 - 2 * t));
+const ease = t => (t = clamp(t), t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const f1 = n => n.toFixed(1);
+const cv = document.createElement("canvas").getContext("2d");
+const tw = (txt, size, w = 600) => { cv.font = `${w} ${size}px "Segoe UI", Arial, sans-serif`; return cv.measureText(txt).width; };
+const txt = (x, y, s, size, fill, w = 600, anchor = "middle") => `<text x="${f1(x)}" y="${f1(y)}" font-size="${size}" font-weight="${w}" fill="${fill}" text-anchor="${anchor}">${s}</text>`;
+// chip redondeado centrado en (x,y)
+function chip(x, y, s, o = {}) {
+  const size = o.size || 30, pad = o.pad ?? 24, ic = o.icon || 0, w = tw(s, size, o.weight || 700) + pad * 2 + ic, h = size + 30;
+  return `<g opacity="${o.alpha ?? 1}"><rect x="${f1(x - w / 2)}" y="${f1(y - h / 2)}" width="${f1(w)}" height="${f1(h)}" rx="${f1(h / 2)}" fill="${o.fill || "#fff"}" stroke="${o.stroke || "#c9c9c3"}" stroke-width="2.4" filter="url(#sh)"/>` +
+    txt(x + ic / 2, y + size * .35, s, size, o.color || INK, o.weight || 700) + `</g>`;
+}
+const ROW = 405, X0 = 340, X1 = 1560;   // fila principal: salida del gabinete -> entrada del CCO
+const EST = [640, 900], CLOUD = [830, ROW];
+
+function pipe(x0, x1, y, h, fill, stroke, op = 1) {
+  return `<rect x="${x0}" y="${y - h / 2}" width="${x1 - x0}" height="${h}" rx="${h / 2}" fill="${fill}" stroke="${stroke}" stroke-width="3" opacity="${op}"/>`;
+}
+function packet(x, y, col, op = 1, w = 26, h = 18) { return `<rect x="${f1(x - w / 2)}" y="${f1(y - h / 2)}" width="${w}" height="${h}" rx="4" fill="${col}" stroke="${OUT}" stroke-width="1.8" opacity="${f1(op)}"/>`; }
+function cloud(cx, cy) {
+  const sh = [[-75, 10, 46], [-22, -28, 58], [45, -12, 52], [92, 16, 38]];
+  const body = `<rect x="${cx - 118}" y="${cy + 2}" width="${244}" height="${52}" rx="26"/>`;
+  const circ = sh.map(c => `<circle cx="${cx + c[0]}" cy="${cy + c[1]}" r="${c[2]}"/>`).join("");
+  return `<g filter="url(#sh)"><g fill="${OUT}" stroke="${OUT}" stroke-width="6" stroke-linejoin="round">${body}${circ}</g></g><g fill="#fff">${body}${circ}</g>`;
+}
+function node(x0, x1, y, h, title, sub, col) {
+  return `<g filter="url(#sh)"><rect x="${x0}" y="${y - h / 2}" width="${x1 - x0}" height="${h}" rx="22" fill="#fff" stroke="${col}" stroke-width="4"/></g>` +
+    (sub ? txt((x0 + x1) / 2, y - 4, title, 34, INK, 700) + txt((x0 + x1) / 2, y + 38, sub, 30, INK2, 500) : txt((x0 + x1) / 2, y + 12, title, 36, INK, 700));
+}
+function monitor(x, y) { return `<rect x="${x}" y="${y}" width="64" height="44" rx="6" fill="#26323a" stroke="${OUT}" stroke-width="2"/><path d="M${x + 8} ${y + 32}l11 -12 9 8 12 -15 9 9 7 -5" fill="none" stroke="${GREEN}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><rect x="${x + 22}" y="${y + 44}" width="20" height="8" fill="#8b8d87"/><rect x="${x + 10}" y="${y + 51}" width="44" height="5" rx="2" fill="#8b8d87"/>`; }
+function lock(x, y, s = 1) { return `<g transform="translate(${f1(x)} ${f1(y)}) scale(${s})"><rect x="-15" y="-3" width="30" height="23" rx="5" fill="#fff" stroke="${OUT}" stroke-width="2.2"/><path d="M-8 -3V-10a8 8 0 0 1 16 0V-3" fill="none" stroke="${OUT}" stroke-width="3"/><circle cy="8" r="3" fill="${OUT}"/></g>`; }
+function cabinet(t) {
+  const x = 140, y = 270, w = 200, h = 310;
+  const blink = (Math.floor(t * 2) % 2) ? .35 : 1;
+  return `<rect x="${x - 14}" y="${y + h}" width="${w + 28}" height="14" rx="4" fill="#b8bab3" stroke="${OUT}" stroke-width="2"/>` +
+    `<path d="M${x + w - 40} ${y}V${y - 46}" stroke="${OUT}" stroke-width="10" stroke-linecap="round"/><path d="M${x + w - 40} ${y}V${y - 46}" stroke="#3b3a36" stroke-width="6" stroke-linecap="round"/><circle cx="${x + w - 40}" cy="${y - 50}" r="9" fill="#e6e4dc" stroke="${OUT}" stroke-width="2"/>` +
+    `<g filter="url(#sh)"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="#e4e7e2" stroke="${OUT}" stroke-width="3"/></g>` +
+    `<rect x="${x + 18}" y="${y + 20}" width="${w - 36}" height="${h - 40}" rx="8" fill="#f4f5f2" stroke="#9fa39b" stroke-width="2.4"/>` +
+    [0, 1, 2, 3, 4].map(k => `<rect x="${x + 44}" y="${y + 52 + k * 15}" width="${w - 88}" height="5" rx="2.5" fill="#b9bcb6"/>`).join("") +
+    `<rect x="${x + w - 52}" y="${y + 160}" width="14" height="52" rx="6" fill="#8d908a" stroke="${OUT}" stroke-width="2"/>` +
+    `<circle cx="${x + 46}" cy="${y + 262}" r="9" fill="${GREEN}" stroke="${OUT}" stroke-width="2"/><circle cx="${x + 78}" cy="${y + 262}" r="9" fill="${CYAN}" stroke="${OUT}" stroke-width="2" opacity="${blink}"/>`;
+}
+function barrier(t) {
+  const bx = 130, by = 880;
+  const a = -32 + 32 * (sm((t - 1) / .9) * (1 - sm((t - 5) / .9)) + sm((t - 9) / .9) * (1 - sm((t - 13) / .9)));
+  const lamp = a > -16 ? (Math.floor(t * 2) % 2 ? "#d62d20" : "#8e2018") : "#4aa83a";
+  return `<rect x="30" y="${by + 6}" width="470" height="12" fill="#c9cac4"/><path d="M30 ${by + 6}H500M30 ${by + 18}H500" stroke="${OUT}" stroke-width="2"/>` +
+    [0, 1, 2, 3, 4, 5, 6, 7, 8].map(k => `<rect x="${52 + k * 52}" y="${by + 3}" width="14" height="18" fill="#8b6a40" opacity=".55"/>`).join("") +
+    `<ellipse cx="${bx}" cy="${by - 2}" rx="46" ry="10" fill="#b8bab3" stroke="${OUT}" stroke-width="1.8"/><rect x="${bx - 16}" y="${by - 80}" width="32" height="78" rx="6" fill="#e9ebe7" stroke="${OUT}" stroke-width="2.2"/><circle cx="${bx}" cy="${by - 58}" r="11" fill="${lamp}" stroke="${OUT}" stroke-width="2"/>` +
+    `<g transform="translate(${bx + 6} ${by - 30}) rotate(${f1(a)})"><rect x="0" y="-9" width="230" height="18" rx="4" fill="#fff" stroke="${OUT}" stroke-width="2"/>` +
+    [0, 1, 2, 3, 4].map(k => `<polygon points="${22 + k * 40},-9 ${42 + k * 40},-9 ${30 + k * 40},9 ${10 + k * 40},9" fill="#d62d20"/>`).join("") + `<rect x="0" y="-9" width="230" height="18" rx="4" fill="none" stroke="${OUT}" stroke-width="2"/></g>`;
+}
+window.renderAt = function (t) {
+  t = ((t % DURATION) + DURATION) % DURATION;
+  const w = sm((t - 7.6) / .8) - sm((t - 15.2) / .8);   // 0 = A1, 1 = A4
+  const a1 = 1 - w, a4 = w, o1 = sm(1 - 2 * w), o4 = sm(2 * w - 1);
+  let L = "", Pk = "", N = "", T = "", TOP = "";
+  const GO = ORANGE;
+  // ---------- A1: fibra -> estación -> MPLS ----------
+  L += `<g opacity="${f1(a1)}">`;
+  L += `<path d="M${X0} ${ROW}H${EST[0]}" stroke="${OUT}" stroke-width="14" stroke-linecap="butt"/><path d="M${X0} ${ROW}H${EST[0]}" stroke="${GREEN}" stroke-width="9"/>`;
+  L += pipe(EST[1], X1, ROW, 40, "#e3f0bd", GREEND);
+  L += `<path d="M${X0} 460H${EST[0]}" stroke="${ORANGE}" stroke-width="6" stroke-dasharray="8 12" stroke-dashoffset="${f1(-t * 60)}" opacity=".9"/>`;
+  L += `</g>`;
+  // ---------- A4: 5G -> Internet -> túnel VPN ----------
+  L += `<g opacity="${f1(a4)}">`;
+  L += `<path d="M${X0} ${ROW}H${CLOUD[0] - 120}" stroke="${OUT}" stroke-width="14"/><path d="M${X0} ${ROW}H${CLOUD[0] - 120}" stroke="${GO}" stroke-width="9"/>`;
+  L += pipe(CLOUD[0] + 120, X1, ROW, 46, "#fbe9b8", ORANGED);
+  L += `<path d="M${CLOUD[0] + 120} ${ROW}H${X1}" stroke="#fff" stroke-width="4" stroke-dasharray="4 16" stroke-dashoffset="${f1(-t * 60)}" opacity=".9"/>`;
+  L += `</g>`;
+  // ---------- paquetes (período 2 s -> cierra el loop) ----------
+  const per = 2, n = 5;
+  for (let k = 0; k < n; k++) {
+    const u = ((t / per + k / n) % 1), x = X0 + 20 + u * (X1 - X0 - 40);
+    Pk += packet(x, ROW, GREEN, a1 * Math.min(1, u * 8) * Math.min(1, (1 - u) * 8), 26, 18);
+    Pk += packet(x, ROW, GO, a4 * Math.min(1, u * 8) * Math.min(1, (1 - u) * 8), 26, 18);
+  }
+  // ---------- nodos ----------
+  N += `<g opacity="${f1(o1)}">${node(EST[0], EST[1], ROW, 150, "Estación", "switch OT", GREEND)}</g>`;
+  N += `<g opacity="${f1(o4)}">${cloud(CLOUD[0], CLOUD[1] - 12)}${txt(CLOUD[0], CLOUD[1] + 14, "Internet", 36, INK, 700)}</g>`;
+  N += `<g filter="url(#sh)"><rect x="${X1}" y="${ROW - 105}" width="320" height="210" rx="24" fill="#fff" stroke="${CYAN}" stroke-width="4"/></g>`;
+  N += monitor(X1 + 128, ROW - 82) + txt(X1 + 160, ROW + 52, "Retiro · CCO", 38, INK, 700);
+  // 2.º destino (solo A4)
+  N += `<g opacity="${f1(o4)}"><path d="M${X1 + 160} ${ROW + 105}V${ROW + 160}" stroke="#9a9b96" stroke-width="4" stroke-dasharray="3 8" stroke-linecap="round"/></g>`;
+  N += chip(X1 + 160, ROW + 195, "2.º destino: Rosario", { size: 30, weight: 600, color: INK2, stroke: "#bdbdb8", alpha: f1(o4) });
+  // ---------- etiquetas de enlace ----------
+  T += `<g opacity="${f1(o1)}">${txt((X0 + EST[0]) / 2, ROW - 46, "fibra monomodo", 30, GREEND, 700)}${txt((X0 + EST[0]) / 2, 512, "5G de respaldo", 30, ORANGED, 700)}${txt((EST[1] + X1) / 2, ROW - 46, "MPLS", 38, GREEND, 700)}</g>`;
+  T += `<g opacity="${f1(o4)}">${txt((X0 + CLOUD[0] - 120) / 2 + 170 - 170 + 10, ROW - 46, "5G / Internet fijo", 30, ORANGED, 700)}${txt((CLOUD[0] + 120 + X1) / 2 + 24, ROW - 50, "VPN IPsec", 38, ORANGED, 700)}${lock((CLOUD[0] + 120 + X1) / 2 - 120, ROW - 66, 1.1)}</g>`;
+  // ---------- chip de conmutación (arriba) ----------
+  const c1 = "37 cercanos · A1", c2 = "156 lejanos · A4", cy = 70;
+  const w1 = tw(c1, 34, 700) + 60, w2 = tw(c2, 34, 700) + 60, gap = 28, sx = 960 - (w1 + w2 + gap) / 2;
+  const pill = (x, wd, s, on, col) => `<rect x="${f1(x)}" y="${cy - 36}" width="${f1(wd)}" height="72" rx="36" fill="#fff" stroke="#c9c9c3" stroke-width="2.4"/>${txt(x + wd / 2, cy + 12, s, 34, "#8b8c87", 700)}<g opacity="${f1(on)}"><rect x="${f1(x)}" y="${cy - 36}" width="${f1(wd)}" height="72" rx="36" fill="${col}" stroke="${OUT}" stroke-width="2.4" filter="url(#sh)"/>${txt(x + wd / 2, cy + 12, s, 34, INK, 700)}</g>`;
+  TOP += pill(sx, w1, c1, a1, GREEN) + pill(sx + w1 + gap, w2, c2, a4, ORANGE);
+  // ---------- VLAN ----------
+  TOP += `<path d="M240 ${270 - 84}V270" stroke="${CYAN}" stroke-width="4" stroke-dasharray="3 8" stroke-linecap="round"/>` + chip(240, 160, "VLAN OT · prioridad crítica", { size: 30, stroke: CYAN, color: INK });
+  // ---------- cabinet + barrera + etiqueta ----------
+  let C = cabinet(t) + txt(240, 660, "Gabinete del", 34, INK, 700) + txt(240, 702, "paso a nivel", 34, INK, 700);
+  C += `<path d="M240 ${270 + 310 + 14}V${760}" stroke="#9a9b96" stroke-width="3" stroke-dasharray="3 8" stroke-linecap="round" opacity="0"/>`;
+  const bar = barrier(t);
+  // ---------- caudal ----------
+  const ro = chip(1100, 650, "~0,1 Mbps continuo", { size: 34, color: INK, stroke: GREEND, fill: "#fff" });
+  // ---------- clip de video ----------
+  const T0 = [4.0, 11.6], DUR = 2.6;
+  let clip = "", clipChip = 0;
+  for (let i = 0; i < 2; i++) {
+    const u = (t - T0[i]) / DUR;
+    if (u > -.1 && u < 1.1) {
+      const e = ease(clamp(u)), x = X0 + 40 + e * (X1 - X0 - 80), fade = sm((u + .1) / .1) * (1 - sm((u - 1) / .1));
+      clipChip = Math.max(clipChip, fade);
+      clip += `<g opacity="${f1(fade)}"><circle cx="${f1(x)}" cy="${ROW}" r="44" fill="${i ? ORANGE : GREEN}" opacity=".3"/><rect x="${f1(x - 40)}" y="${ROW - 28}" width="80" height="56" rx="9" fill="#fff" stroke="${OUT}" stroke-width="3.2"/><polygon points="${f1(x - 11)},${ROW - 14} ${f1(x + 17)},${ROW} ${f1(x - 11)},${ROW + 14}" fill="#8C1D2F" stroke="${OUT}" stroke-width="1.8" stroke-linejoin="round"/></g>`;
+    }
+  }
+  // CCO recibe el clip
+  let rec = "";
+  for (let i = 0; i < 2; i++) { const g = sm((t - (T0[i] + DUR - .1)) / .15) * (1 - sm((t - (T0[i] + DUR + .1)) / .4)); if (g > .01) rec += `<rect x="${X1 - 8}" y="${ROW - 113}" width="336" height="226" rx="30" fill="none" stroke="${i ? ORANGE : GREEN}" stroke-width="8" opacity="${f1(g)}"/>`; }
+  const clipC = chip(1100, 790, "Clip de video 4 Mbps · solo ante evento", { size: 32, color: INK, stroke: ORANGE, alpha: f1(clipChip) });
+  document.getElementById("g").innerHTML = bar + C + L + Pk + N + T + rec + clip + ro + clipC + TOP;
+};
+renderAt(0);
+if (!/record=1/.test(location.search)) {
+  const t0 = performance.now();
+  const loop = () => { renderAt(((performance.now() - t0) / 1000) % DURATION); requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+}
+</script></body></html>

@@ -15,7 +15,7 @@ window.DURATION = 18.6;
 // ---------- paleta ----------
 const INK = "#211E16", INK2 = "#4A4B47", GREEN = "#84BD00", GREEND = "#5E8A00", ORANGE = "#F2A900", ORANGED = "#B77F00", RED = "#8C1D2F", CYAN = "#00A3E0", GREY = "#DADAD8", OUT = "#2b2a24";
 // ---------- iso ----------
-const C = 0.866, S = 1.3, CX = 340, CY = 520;
+const C = 0.866, S = 1.3, CX = 380, CY = 520;
 const P = (x, y, z = 0) => [CX + (x - y) * C * S, CY + (x + y) * 0.5 * S - z * S];
 const f1 = n => n.toFixed(1);
 const pts = a => a.map(p => f1(p[0]) + "," + f1(p[1])).join(" ");
@@ -76,14 +76,14 @@ function roundPath(pl, r = 22) {
   return d + `L${f1(e[0])} ${f1(e[1])}`;
 }
 // ---------- geometría del gabinete ----------
-const W = 380, D = 150, H = 285, TH = 8, Y1 = 30;
+const W = 380, D = 110, H = 270, TH = 8, Y1 = 30;
 const TN_WALL = ["#f1f2ee", "#e2e5e0", "#bfc3bd"], TN_WALLL = ["#eceeea", "#c9cdc7", "#cfd3cd"]; // pared izquierda: cara +X es la interior
 const TN_PLINTH = ["#d9dcd5", "#b4b6b0", "#9a9c96"];
 const TN_SIL = ["#eaa59d", "#d98378", "#b5645a"], TN_PC = ["#9bd0e8", "#74b9d9", "#5599bb"], TN_SW = ["#bfe070", "#9fcb45", "#7ba72a"],
   TN_RT = ["#f8d77b", "#f2bd3f", "#cf9a1d"], TN_GW = ["#a4e3d6", "#7fcfbf", "#58ab9b"], TN_PSU = ["#a4a49e", "#82827c", "#62625d"], TN_BAT = ["#8fa383", "#738868", "#58694f"],
   TN_DOOR = ["#f1f2ee", "#d7dad5", "#c4c8c2"];
 // posiciones (en el plano de la pared del fondo)
-const SIL = [22, 112, 28, 108], PC = [170, 260, 28, 108], SW = [290, 365, 28, 108], RT = [170, 260, 188, 262], GW = [290, 365, 188, 262];
+const SIL = [46, 126, 24, 100], PC = [185, 265, 24, 100], SW = [285, 365, 24, 100], RT = [215, 295, 160, 234], GW = [305, 375, 160, 234];
 const ctr = (b, y = Y1, zf = .5) => P((b[0] + b[1]) / 2, y, b[2] + (b[3] - b[2]) * zf);
 function equip(b, tn, deco) { return box(b[0], 0, b[2], b[1] - b[0], Y1, b[3] - b[2], tn) + deco(b); }
 const led = (b, k, col) => dot(P(b[1] - 10 - k * 9, Y1, b[3] - 9), 2.6, col);
@@ -95,7 +95,7 @@ for (let i = 1; i < 6; i++) G += `<path d="M${pts([P(-TH + i * 66, 0, 0)])}L${pt
 G += box(-TH, -TH, 0, W + TH, TH, H, TN_WALL, 1.5);
 G += box(-TH, 0, 0, TH, D, H, TN_WALLL, 1.5);
 // rieles DIN / bandejas
-for (const z of [22, 182]) G += box(8, 0, z, W - 16, 34, 6, ["#f6f6f3", "#cfd2cc", "#b3b6b0"], 1);
+for (const z of [18, 154]) G += box(8, 0, z, W - 16, 34, 6, ["#f6f6f3", "#cfd2cc", "#b3b6b0"], 1);
 // zócalo de la pared de fondo: bandeja de cables
 G += box(8, 0, 0, W - 16, 10, 8, ["#d3d6d0", "#b9bcb6", "#a3a6a0"], 1);
 // equipos pared del fondo
@@ -105,37 +105,37 @@ G += equip(SW, TN_SW, b => { let s = ""; for (let k = 0; k < 5; k++) { s += frY(
 // router 5G con dos antenas
 G += equip(RT, TN_RT, b => faceTxt((b[0] + b[1]) / 2, Y1, b[3] - 28, "5G", 30, "#5a3d00") + [0, 1, 2].map(k => dot(P(b[0] + 14 + k * 11, Y1, b[2] + 14), 3, k < 2 ? "#4aa83a" : "#d9a400")).join("") + frY(b[1] - 40, b[2] + 10, b[1] - 12, b[2] + 24, Y1, "#a37410"));
 const ANT = (x, z0, len, col = "#3b3a36") => { const a = P(x, 15, z0), b = P(x, 15, z0 + len); return `<path d="M${f1(a[0])} ${f1(a[1])}L${f1(b[0])} ${f1(b[1])}" stroke="${OUT}" stroke-width="9" stroke-linecap="round"/><path d="M${f1(a[0])} ${f1(a[1])}L${f1(b[0])} ${f1(b[1])}" stroke="${col}" stroke-width="6" stroke-linecap="round"/>` + dot(b, 6, "#e6e4dc", OUT); };
-const ANT_R1 = P(190, 15, 262 + 58), ANT_R2 = P(240, 15, 262 + 58), ANT_G = P(327, 15, 262 + 58);
-G += ANT(190, 262, 58) + ANT(240, 262, 58);
+const ANT_R1 = P(235, 15, 234 + 55), ANT_R2 = P(275, 15, 234 + 55), ANT_G = P(340, 15, 234 + 55);
+G += ANT(235, 234, 55) + ANT(275, 234, 55);
 G += equip(GW, TN_GW, b => faceTxt((b[0] + b[1]) / 2, Y1, b[3] - 32, "LoRa", 21, "#0d4a40") + [0, 1].map(k => dot(P(b[0] + 14 + k * 11, Y1, b[2] + 14), 3, k ? "#4aa83a" : "#d9a400")).join("") + frY(b[1] - 36, b[2] + 10, b[1] - 12, b[2] + 24, Y1, "#2f7266"));
-G += ANT(327, 262, 58);
+G += ANT(340, 234, 55);
 // pared izquierda: fuente + baterías
-G += box(0, 24, 36, 34, 50, 82, TN_PSU) + frX(30, 100, 68, 108, 34, "#41413d") + [0, 1, 2, 3, 4].map(k => frX(30, 48 + k * 9, 68, 51 + k * 9, 34, "#4a4a46")).join("") + dot(P(34, 49, 112), 3.2, "#7bd36b");
-G += box(0, 88, 28, 34, 54, 38, TN_BAT) + frX(94, 52, 136, 60, 34, "#3d4a36") + dot(P(34, 100, 36), 3.4, "#d94a3d") + dot(P(34, 130, 36), 3.4, "#222");
-G += box(0, 88, 76, 34, 54, 38, TN_BAT) + frX(94, 100, 136, 108, 34, "#3d4a36") + dot(P(34, 100, 84), 3.4, "#d94a3d") + dot(P(34, 130, 84), 3.4, "#222");
+G += box(0, 36, 34, 34, 34, 74, TN_PSU) + frX(40, 92, 66, 100, 34, "#41413d") + [0, 1, 2, 3, 4].map(k => frX(40, 44 + k * 9, 66, 47 + k * 9, 34, "#4a4a46")).join("") + dot(P(34, 52, 104), 3.2, "#7bd36b");
+G += box(0, 76, 26, 34, 30, 34, TN_BAT) + frX(80, 48, 102, 56, 34, "#3d4a36") + dot(P(34, 86, 33), 3.4, "#d94a3d") + dot(P(34, 98, 33), 3.4, "#222");
+G += box(0, 76, 68, 34, 30, 34, TN_BAT) + frX(80, 90, 102, 98, 34, "#3d4a36") + dot(P(34, 86, 75), 3.4, "#d94a3d") + dot(P(34, 98, 75), 3.4, "#222");
 // cables internos
 const cab = (a, b, col = "#3b3a36", dash = "") => `<path d="M${f1(a[0])} ${f1(a[1])}L${f1(b[0])} ${f1(b[1])}" stroke="${col}" stroke-width="3" fill="none" stroke-linecap="round" ${dash}/>`;
-G += cab(P(180, Y1, 108), P(180, Y1, 188)) + cab(P(260, Y1, 70), P(290, Y1, 70)) + cab(P(327, Y1, 108), P(327, Y1, 188)) + cab(P(275, Y1, 108), P(275, Y1, 140)) + cab(P(275, Y1, 140), P(240, Y1, 188));
+G += cab(P(240, Y1, 100), P(240, Y1, 160)) + cab(P(265, Y1, 62), P(285, Y1, 62)) + cab(P(340, Y1, 100), P(340, Y1, 160)) + cab(P(295, Y1, 100), P(295, Y1, 128)) + cab(P(295, Y1, 128), P(285, Y1, 160));
 // cable del controlador hacia la barrera (sale por el piso)
-G += `<path d="${roundPath([P(40, Y1, 30), P(40, Y1, 0), P(40, D + 10, 0), [P(40, D + 10, 0)[0], 800]], 10)}" stroke="${OUT}" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="${roundPath([P(40, Y1, 30), P(40, Y1, 0), P(40, D + 10, 0), [P(40, D + 10, 0)[0], 800]], 10)}" stroke="#d2d2cc" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+G += `<path d="${roundPath([P(60, Y1, 30), P(60, Y1, 0), P(60, D + 10, 0), [P(60, D + 10, 0)[0], 800]], 10)}" stroke="${OUT}" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="${roundPath([P(60, Y1, 30), P(60, Y1, 0), P(60, D + 10, 0), [P(60, D + 10, 0)[0], 800]], 10)}" stroke="#d2d2cc" stroke-width="2" fill="none" stroke-linecap="round"/>`;
 // puerta abierta (cara interior visible)
-G += box(-TH, D + 6, 0, TH, 134, H - 14, TN_DOOR, 1.5);
-G += frX(D + 22, 150, D + 118, 232, 0, "#f9faf7", "#b9bcb6", 1.2) + [0, 1, 2, 3].map(k => frX(D + 32, 168 + k * 14, D + 106 - (k % 2) * 20, 171 + k * 14, 0, "#b9bcb6")).join("");
-G += frX(D + 110, 90, D + 122, 146, 0, "#8d908a", OUT, 1) + dot(P(0, D + 116, 118), 5, "#6c6f69", OUT);
+G += box(-TH, D + 6, 0, TH, 110, H - 14, TN_DOOR, 1.5);
+G += frX(D + 18, 150, D + 98, 232, 0, "#f9faf7", "#b9bcb6", 1.2) + [0, 1, 2, 3].map(k => frX(D + 28, 168 + k * 14, D + 88 - (k % 2) * 20, 171 + k * 14, 0, "#b9bcb6")).join("");
+G += frX(D + 98, 90, D + 108, 146, 0, "#8d908a", OUT, 1);
 for (const z of [30, 140, 230]) G += box(-TH - 3, D + 3, z, 4, 8, 22, ["#7d807a", "#5e615b", "#464944"], 1);
 // zona de seguridad (rojo punteado)
-const ZN = [P(6, 38, 16), P(130, 38, 16), P(130, 38, 124), P(6, 38, 124)];
+const ZN = [P(34, 38, 12), P(138, 38, 12), P(138, 38, 112), P(34, 38, 112)];
 G += `<polygon points="${pts(ZN)}" fill="${RED}" fill-opacity=".07" stroke="${RED}" stroke-width="3.2" stroke-dasharray="11 7" stroke-linejoin="round"/>`;
 // ---------- exterior: poste con cámara, sensores ----------
-const POLE = [1252, 721];
+const POLE = [1290, 721];
 function post(b, h, w = 7) { return `<ellipse cx="${b[0]}" cy="${b[1] + 2}" rx="26" ry="11" fill="#b8bab3" stroke="${OUT}" stroke-width="1.3"/><rect x="${b[0] - w / 2}" y="${b[1] - h}" width="${w}" height="${h}" fill="#8b8d87" stroke="${OUT}" stroke-width="1.3"/>`; }
 G += post(POLE, 250, 11);
 // cabeza de cámara
-const CAMP = [1252, 466];
+const CAMP = [1290, 466];
 G += `<g transform="translate(${CAMP[0]} ${CAMP[1]})"><polygon points="-52,-22 20,-22 20,20 -52,20" fill="#e9ebe7" stroke="${OUT}" stroke-width="1.4" stroke-linejoin="round"/><polygon points="-52,-22 -34,-36 38,-36 20,-22" fill="#f6f7f4" stroke="${OUT}" stroke-width="1.4" stroke-linejoin="round"/><polygon points="20,-22 38,-36 38,6 20,20" fill="#b6b9b3" stroke="${OUT}" stroke-width="1.4" stroke-linejoin="round"/><circle cx="-52" cy="-1" r="15" fill="#2b2a24"/><circle cx="-52" cy="-1" r="8" fill="#3d5a6c"/><circle cx="-55" cy="-4" r="2.5" fill="#fff"/></g>`;
 const LENS = [CAMP[0] - 52, CAMP[1] - 1];
 // sensores LoRaWAN
-const SENS = [[850, 500], [985, 570], [1120, 640]];
+const SENS = [[910, 500], [1040, 570], [1170, 640]];
 function sensorBase(p, kind) {
   let s = `<ellipse cx="${p[0]}" cy="${p[1] + 56}" rx="30" ry="12" fill="#b8bab3" stroke="${OUT}" stroke-width="1.3"/><rect x="${p[0] - 5}" y="${p[1] + 18}" width="10" height="40" fill="#8b8d87" stroke="${OUT}" stroke-width="1.3"/>`;
   s += `<circle cx="${p[0]}" cy="${p[1]}" r="30" fill="#fff" stroke="${OUT}" stroke-width="1.8"/><circle cx="${p[0]}" cy="${p[1]}" r="24" fill="#f1f6f8" stroke="${CYAN}" stroke-width="2.4"/>`;
@@ -147,45 +147,44 @@ function sensorBase(p, kind) {
 SENS.forEach((p, i) => { G += sensorBase(p, i); });
 // aviso visual: tramo corto de riel bajo el sensor de temperatura (solo referencia)
 // ---------- tarjetas de destino ----------
-const CARD_X = 1420, CARD_W = 470;
+const CARD_X = 1400, CARD_W = 480;
 const CCO = [CARD_X, 120, CARD_W, 232], EST = [CARD_X, 668, CARD_W, 232];
-function cardBase(c, accent, title, sub, big, bigLbl, iconFn) {
+function cardBase(c, accent, title, sub, big, lines, iconFn) {
   return `<g filter="url(#sh)"><rect x="${c[0]}" y="${c[1]}" width="${c[2]}" height="${c[3]}" rx="22" fill="#fff" stroke="#cfcfca" stroke-width="2"/></g>` +
     `<rect x="${c[0]}" y="${c[1]}" width="12" height="${c[3]}" rx="6" fill="${accent}"/>` +
     iconFn(c[0] + c[2] - 92, c[1] + 18) +
     `<text x="${c[0] + 34}" y="${c[1] + 54}" font-size="34" font-weight="700" fill="${INK}">${title}</text>` +
     `<text x="${c[0] + 34}" y="${c[1] + 92}" font-size="26" font-weight="500" fill="${INK2}">${sub}</text>` +
     `<line x1="${c[0] + 34}" x2="${c[0] + c[2] - 30}" y1="${c[1] + 118}" y2="${c[1] + 118}" stroke="#e4e4e0" stroke-width="2"/>` +
-    `<text x="${c[0] + 34}" y="${c[1] + 188}" font-size="70" font-weight="700" fill="${accent === GREEN ? GREEND : ORANGED}">${big}</text>`;
+    `<text x="${c[0] + 34}" y="${c[1] + 190}" font-size="76" font-weight="700" fill="${accent === GREEN ? GREEND : ORANGED}">${big}</text>` +
+    lines.map((l, i) => `<text x="${c[0] + 34 + tw(big, 76, 700) + 18}" y="${c[1] + 164 + i * 34}" font-size="26" font-weight="500" fill="${INK2}">${l}</text>`).join("");
 }
 const iconStation = (x, y) => box2(x, y + 20, 64, 38, 22, ["#f4f1e8", "#e0dccf", "#c9c4b4"]) + `<polygon points="${x - 4},${y + 22} ${x + 32},${y} ${x + 70},${y + 22}" fill="#c0392b" stroke="${OUT}" stroke-width="1.4" stroke-linejoin="round"/><rect x="${x + 22}" y="${y + 38}" width="18" height="24" fill="#8b6a40" stroke="${OUT}" stroke-width="1.2"/>`;
 const iconCCO = (x, y) => `<rect x="${x - 4}" y="${y + 4}" width="76" height="52" rx="6" fill="#26323a" stroke="${OUT}" stroke-width="1.6"/><path d="M${x + 6} ${y + 42}l14 -16 12 10 14 -20 12 12 12 -8" fill="none" stroke="${GREEN}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><rect x="${x + 26}" y="${y + 56}" width="20" height="8" fill="#8b8d87"/><rect x="${x + 12}" y="${y + 63}" width="48" height="5" rx="2" fill="#8b8d87"/>`;
 function box2(x, y, w, h, d, tn) { // caja 2D simple con tres tonos
   return `<polygon points="${x},${y} ${x + w},${y} ${x + w},${y + h} ${x},${y + h}" fill="${tn[0]}" stroke="${OUT}" stroke-width="1.4" stroke-linejoin="round"/><rect x="${x + 8}" y="${y + 8}" width="12" height="12" fill="#bcd7e6" stroke="${OUT}" stroke-width="1"/><rect x="${x + w - 20}" y="${y + 8}" width="12" height="12" fill="#bcd7e6" stroke="${OUT}" stroke-width="1"/>`;
 }
-G += cardBase(CCO, ORANGE, "CCO · SCADA", "A4 · VPN IPsec 5G/Internet", "156", "", iconCCO);
-G += `<text x="${CCO[0] + 34 + 118}" y="${CCO[1] + 163}" font-size="26" font-weight="500" fill="${INK2}">pasos a nivel lejanos</text><text x="${CCO[0] + 34 + 118}" y="${CCO[1] + 196}" font-size="26" font-weight="500" fill="${INK2}">Internet fijo o 5G</text>`;
-G += cardBase(EST, GREEN, "Estación · switch OT", "A1 · fibra", "37", "", iconStation);
-G += `<text x="${EST[0] + 34 + 80}" y="${EST[1] + 163}" font-size="26" font-weight="500" fill="${INK2}">pasos a nivel cercanos</text><text x="${EST[0] + 34 + 80}" y="${EST[1] + 196}" font-size="26" font-weight="500" fill="${INK2}">fibra monomodo + 5G de respaldo</text>`;
+G += cardBase(CCO, ORANGE, "CCO · SCADA", "A4 · VPN IPsec 5G/Internet", "156", ["pasos a nivel lejanos", "Internet fijo o 5G"], iconCCO);
+G += cardBase(EST, GREEN, "Estación · switch OT", "A1 · fibra", "37", ["pasos a nivel cercanos", "fibra + 5G de respaldo"], iconStation);
 // chips de la columna derecha
 const CHIP_T = [CARD_X, 430, CARD_W, 74], CHIP_A = [CARD_X, 530, CARD_W, 104];
 G += `<rect x="${CHIP_T[0]}" y="${CHIP_T[1]}" width="${CHIP_T[2]}" height="${CHIP_T[3]}" rx="20" fill="#f1f1ed" stroke="#cfcfca" stroke-width="1.8"/><text x="${CHIP_T[0] + 28}" y="${CHIP_T[1] + 49}" font-size="40" font-weight="700" fill="${INK}">193 <tspan font-size="28" font-weight="500" fill="${INK2}">pasos a nivel</tspan></text>`;
 G += `<rect x="${CHIP_A[0]}" y="${CHIP_A[1]}" width="${CHIP_A[2]}" height="${CHIP_A[3]}" rx="20" fill="#eef7fb" stroke="${CYAN}" stroke-width="2"/><text x="${CHIP_A[0] + 28}" y="${CHIP_A[1] + 44}" font-size="32" font-weight="700" fill="${INK}">10.60.x.0/28 · VLAN OT</text><text x="${CHIP_A[0] + 28}" y="${CHIP_A[1] + 82}" font-size="24" font-weight="500" fill="${INK2}">VLAN 40–49 · bloque 10.60.0.0/16</text>`;
 // ---------- enlaces ----------
-const SW_R = P(365, 15, 62), SW_B = P(327, 38, 28);
+const SW_R = P(365, 15, 62), SW_B = P(325, 38, 28);
 const FIBER = [[SW_B[0], SW_B[1]], [SW_B[0], 790], [CARD_X, 790]];
-const CAMCAB = [[POLE[0], 745], [800, 745], [800, SW_R[1]], [SW_R[0] + 4, SW_R[1]]];
+const CAMCAB = [[POLE[0], 745], [820, 745], [820, SW_R[1]], [SW_R[0] + 4, SW_R[1]]];
 const RT_TOP = P(215, 15, 262), RT_BOT = P(215, Y1, 188);
-const TUBE = [[ANT_R2[0], ANT_R2[1] - 4], [ANT_R2[0] + 120, ANT_R2[1] - 46], [1130, 214], [CARD_X, 214]];
+const TUBE = [[ANT_R2[0], ANT_R2[1] - 4], [ANT_R2[0] + 90, 236], [1130, 214], [CARD_X, 214]];
 const GW_ANT = ANT_G;
 // ---------- barrera ----------
-const BAR = [150, 830];
+const BAR = [P(60, D + 10, 0)[0] - 7, 835];
 function barrier(angle, down) {
   const lamp = down ? "#d62d20" : "#4aa83a";
   return `<ellipse cx="${BAR[0] + 6}" cy="${BAR[1] + 40}" rx="56" ry="13" fill="#b8bab3" stroke="${OUT}" stroke-width="1.3"/>` +
     `<rect x="${BAR[0] - 12}" y="${BAR[1] - 44}" width="38" height="86" rx="6" fill="#e9ebe7" stroke="${OUT}" stroke-width="1.6"/><circle cx="${BAR[0] + 7}" cy="${BAR[1] - 22}" r="11" fill="${lamp}" stroke="${OUT}" stroke-width="1.4"/>` +
-    `<g transform="translate(${BAR[0] + 26} ${BAR[1] - 4}) rotate(${angle})"><rect x="0" y="-8" width="180" height="16" rx="4" fill="#fff" stroke="${OUT}" stroke-width="1.6"/>` +
-    [0, 1, 2, 3, 4].map(k => `<polygon points="${22 + k * 34},-8 ${40 + k * 34},-8 ${28 + k * 34},8 ${10 + k * 34},8" fill="#d62d20"/>`).join("") + `<rect x="0" y="-8" width="180" height="16" rx="4" fill="none" stroke="${OUT}" stroke-width="1.6"/></g>`;
+    `<g transform="translate(${BAR[0] + 26} ${BAR[1] - 4}) rotate(${angle})"><rect x="0" y="-8" width="150" height="16" rx="4" fill="#fff" stroke="${OUT}" stroke-width="1.6"/>` +
+    [0, 1, 2, 3, 4].map(k => `<polygon points="${18 + k * 28},-8 ${33 + k * 28},-8 ${23 + k * 28},8 ${8 + k * 28},8" fill="#d62d20"/>`).join("") + `<rect x="0" y="-8" width="150" height="16" rx="4" fill="none" stroke="${OUT}" stroke-width="1.6"/></g>`;
 }
 // ---------- tiempos ----------
 const PH = [[0, 4], [4, 8], [8, 11], [11, 14], [14, 16.3], [16.3, 18.4]];
@@ -202,19 +201,19 @@ const act = (i, t, fi = .4, fo = .4) => sm(Math.min((t - PH[i][0]) / fi, (PH[i][
 let TG = "";
 const aSIL = P(67, Y1, 108), aPC = P(215, Y1, 60), aSW = P(327, Y1, 60), aRT = P(215, Y1, 225), aGW = P(327, Y1, 225), aPSU = P(34, 49, 118);
 // controlador SIL (etiqueta sobre la zona, en el hueco izquierdo superior)
-TG += tag(330, 340, "Controlador SIL", { anchor: "c" }); TG += leader([aSIL[0] - 24, aSIL[1] - 20], [330 - 6, 340 + 22]);
-TG += tag(255, 640, "zona de seguridad", { color: RED, stroke: RED, anchor: "c" });
-TG += tag(570, 705, "Computador de borde", { anchor: "c" }); TG += leader(P(215, 60, 0), [570, 705 - 22]);
-TG += tag(690, 785, "Switch industrial", { anchor: "c" }); TG += leader(P(327, 55, 0), [690, 785 - 22]);
-TG += tag(486, 150, "Router 5G", { anchor: "c" });
-TG += tag(640, 410, "Gateway LoRaWAN", { anchor: "c" });
-TG += tag(120, 250, ["Fuente 24 V + baterías", "panel solar donde no hay red"], { anchor: "c", size2: 24 });
-TG += tag(88, 520, "IP66", { anchor: "c", weight: 700, size: 28 });
-TG += tag(1075, 360, "Cámara", { anchor: "c" });
-TG += tag(850, 585, "Temp. del riel", { anchor: "c" });
-TG += tag(985, 655, "Nivel de agua", { anchor: "c" });
-TG += tag(1120, 725, "Vibración", { anchor: "c" });
-TG += tag(BAR[0] + 6, BAR[1] + 78, "Barrera", { anchor: "c" });
+const sb = P(67, Y1, 100), pb = P(225, Y1, 24), wb = P(325, Y1, 24), am = P(156, 15, 84), xm0 = P(156, 15, 40), zt = P(34, 38, 112);
+TG += tag(420, 290, ["Controlador SIL", "zona de seguridad"], { anchor: "c", stroke: RED, col2: RED, size2: 24, weight: 700 }); TG += leader([zt[0] + 8, zt[1] + 4], [370, 290 + 38], RED);
+TG += tag(565, 690, "Computador de borde", { anchor: "c" }); TG += leader(pb, [pb[0], 690 - 23]);
+TG += tag(560, 790, "Switch industrial", { anchor: "c" }); TG += leader([wb[0] - 20, wb[1] + 6], [630, 790 - 23]);
+TG += tag(530, 215, "Router 5G", { anchor: "c" }); TG += leader([610, 225], [ANT_R1[0] - 4, ANT_R1[1] + 6]);
+TG += tag(940, 400, "Gateway LoRaWAN", { anchor: "c" }); TG += leader(ANT_G, [940 - tag.box(940, 400, "Gateway LoRaWAN")[2] / 2, 400]);
+TG += tag(24, 135, ["Fuente 24 V + baterías", "panel solar", "donde no hay red"], { anchor: "l" }); TG += leader(P(0, 50, 112), [150, 186]);
+TG += tag(188, 480, "IP66", { anchor: "c", weight: 700, size: 28 });
+TG += tag(POLE[0], 398, "Cámara", { anchor: "c" });
+TG += tag(SENS[0][0], SENS[0][1] + 85, "Temp. del riel", { anchor: "c" });
+TG += tag(SENS[1][0], SENS[1][1] + 85, "Nivel de agua", { anchor: "c" });
+TG += tag(SENS[2][0], SENS[2][1] + 85, "Vibración", { anchor: "c" });
+TG += tag(BAR[0] + 6, BAR[1] + 70, "Barrera", { anchor: "c" });
 
 // ---------- render ----------
 const el = id => document.getElementById(id);
@@ -233,35 +232,38 @@ window.renderAt = function (t) {
   const fiberOn = a[2], g5On = a[3], clipOn = a[4], down = a[5];
   const linkDown = sm((t - 16.7) / .35) * (1 - sm((t - 17.45) / .3)); // enlace caído
   const greyed = linkDown;
+  const restore = (t > 17.5 && t < 18.5) ? a[5] * (1 - sm((t - 18.0) / .35)) : 0;
   const fCol = (on, col) => on * 0 + (greyed > .5 ? "#b5b5b0" : col);
   // fibra
   A += `<path d="${roundPath(FIBER, 26)}" stroke="${OUT}" stroke-width="${f1(10 + fiberOn * 2)}" fill="none" stroke-linecap="round" opacity="${f1(.18 + fiberOn * .8)}"/><path d="${roundPath(FIBER, 26)}" stroke="${greyed > .5 ? "#cfcfca" : fiberOn > .05 ? GREEN : "#d9dcd4"}" stroke-width="${f1(6 + fiberOn * 2)}" fill="none" stroke-linecap="round"/>`;
   // tubo VPN (5G)
   const tubeCol = greyed > .5 ? "#cfcfca" : ORANGE;
-  A += `<path d="${roundPath(TUBE, 60)}" stroke="${OUT}" stroke-width="${f1(26)}" fill="none" stroke-linecap="round" opacity="${f1(.12 + g5On * .7)}"/><path d="${roundPath(TUBE, 60)}" stroke="${g5On > .05 || clipOn > .05 ? tubeCol : "#f1e6c8"}" stroke-width="${f1(20)}" fill="none" stroke-linecap="round" opacity="${f1(.35 + .65 * Math.max(g5On, clipOn * .9))}"/><path d="${roundPath(TUBE, 60)}" stroke="#fff" stroke-width="3" stroke-dasharray="4 18" stroke-dashoffset="${f1(-t * 60)}" fill="none" stroke-linecap="round" opacity="${f1(.35 + .45 * g5On)}"/>`;
+  A += `<path d="${roundPath(TUBE, 60)}" stroke="${OUT}" stroke-width="${f1(26)}" fill="none" stroke-linecap="round" opacity="${f1(.12 + g5On * .7)}"/><path d="${roundPath(TUBE, 60)}" stroke="${g5On > .05 || clipOn > .05 || restore > .05 ? tubeCol : "#f1e6c8"}" stroke-width="${f1(20)}" fill="none" stroke-linecap="round" opacity="${f1(.35 + .65 * Math.max(g5On, clipOn * .9, restore))}"/><path d="${roundPath(TUBE, 60)}" stroke="#fff" stroke-width="3" stroke-dasharray="4 18" stroke-dashoffset="${f1(-t * 60)}" fill="none" stroke-linecap="round" opacity="${f1(.35 + .45 * g5On)}"/>`;
   // cable de la cámara
   A += `<path d="${roundPath(CAMCAB, 16)}" stroke="${OUT}" stroke-width="6" fill="none" stroke-linecap="round" opacity=".55"/><path d="${roundPath(CAMCAB, 16)}" stroke="${CYAN}" stroke-width="3" fill="none" stroke-linecap="round" stroke-dasharray="2 9" opacity=".95"/>`;
   // candado VPN sobre el tubo
   const lk = pathPos(TUBE, plen(TUBE) * .55);
   A += `<g transform="translate(${f1(lk[0])} ${f1(lk[1])})" opacity="${f1(.6 + g5On * .4)}"><rect x="-17" y="-4" width="34" height="26" rx="5" fill="#fff" stroke="${OUT}" stroke-width="2"/><path d="M-9 -4V-12a9 9 0 0 1 18 0V-4" fill="none" stroke="${OUT}" stroke-width="3.2"/><circle cy="9" r="3.4" fill="${OUT}"/></g>`;
   // --- P1: barrera + flechas ---
-  const raise = -64;
+  const raise = -60;
   let ang = raise;
   { const dn = sm((t - .7) / .7), up = sm((t - 2.5) / .8); ang = raise + (0 - raise) * (dn - up); if (t > 4) ang = raise; }
   const isDown = ang > -20;
   A += barrier(ang, isDown);
   const p1 = a[0];
-  const fa = P(112, 15, 88), fb = P(170, 15, 88);
-  const ra = P(170, 15, 48), rb = P(112, 15, 48);
+  const fa = P(126, 15, 84), fb = P(185, 15, 84);
+  const ra = P(185, 15, 40), rb = P(126, 15, 40);
   A += `<g opacity="${f1(.35 + .65 * p1)}"><path d="M${f1(fa[0])} ${f1(fa[1])}L${f1(fb[0] - 8)} ${f1(fb[1] - 5)}" stroke="${RED}" stroke-width="5" stroke-dasharray="10 7" stroke-dashoffset="${f1(-t * 38)}" fill="none"/>${arrowHead([fb[0] - 1, fb[1] - 2], 30, RED, 13)}</g>`;
   A += `<g opacity="${f1(.35 + .65 * p1)}"><path d="M${f1(ra[0])} ${f1(ra[1])}L${f1(rb[0] + 8)} ${f1(rb[1] + 5)}" stroke="#8d8d88" stroke-width="5" stroke-dasharray="3 8" fill="none"/>${arrowHead([rb[0] + 1, rb[1] + 2], 210, "#8d8d88", 12)}</g>`;
   const xm = pathPos([ra, rb], 36);
   A += `<g opacity="${f1(.35 + .65 * p1)}" transform="translate(${f1(xm[0])} ${f1(xm[1])})"><circle r="16" fill="#fff" stroke="${RED}" stroke-width="3.2"/><path d="M-8 -8L8 8M8 -8L-8 8" stroke="${RED}" stroke-width="4" stroke-linecap="round"/></g>`;
-  // tag de las flechas (en el hueco entre estantes)
-  B += tag(483, 428, "solo lectura", { icon: 36, color: RED, stroke: RED, alpha: f1(.4 + .6 * p1) }) + `<g opacity="${f1(.4 + .6 * p1)}">${eye(483 - tag.box(483, 428, "solo lectura", { icon: 36 })[2] / 2 + 32, 428, 1.15)}</g>`;
-  B += tag(380, 665, "sin órdenes", { alpha: f1(.4 + .6 * p1), anchor: "c" }) + leader(P(141, 15, 48), [380, 665 - 22]).replace(/stroke="#6b6b66"/g, 'stroke="#6b6b66" opacity="' + f1(.4 + .6 * p1) + '"');
-  // estado de la barrera
-  B += tag(BAR[0] + 6 + 118, BAR[1] + 78, isDown ? "baja" : "arriba", { anchor: "c", color: isDown ? "#d62d20" : GREEND, weight: 700, alpha: f1(.35 + .65 * p1) });
+  // tags de las flechas (solo en la fase 1)
+  if (p1 > .02) {
+    const tb = tag.box(470, 371, "solo lectura", { icon: 36 });
+    B += tag(470, 371, "solo lectura", { icon: 36, color: RED, stroke: RED, alpha: f1(p1) }) + `<g opacity="${f1(p1)}">${eye(tb[0] + 30, 371, 1)}${leader(am, [470, 371 + 23], RED)}</g>`;
+    B += tag(570, 612, "sin órdenes", { alpha: f1(p1), anchor: "c" }) + `<g opacity="${f1(p1)}">${leader(xm0, [540, 612 - 23])}</g>`;
+    B += tag(BAR[0] + 6 + 126, BAR[1] + 70, isDown ? "baja" : "arriba", { anchor: "c", color: isDown ? "#d62d20" : GREEND, weight: 700, alpha: f1(p1) });
+  }
   // zona de seguridad pulsa
   if (p1 > .01) { const z = ZN; A += `<polygon points="${pts(z)}" fill="none" stroke="${RED}" stroke-width="${f1(3 + 5 * p1 * (.5 + .5 * Math.sin(t * 5)))}" opacity="${f1(.25 * p1)}"/>`; }
 
@@ -277,7 +279,7 @@ window.renderAt = function (t) {
   });
   if (p2 > .01) { for (let k = 0; k < 3; k++) { const u = ((t * .9 + k / 3) % 1); A += `<circle cx="${f1(GW_ANT[0])}" cy="${f1(GW_ANT[1])}" r="${f1(12 + u * 34)}" fill="none" stroke="${CYAN}" stroke-width="3" opacity="${f1((1 - u) * .8 * p2)}"/>`; } }
   const ro = ["38 °C", "nivel 12 cm", "0,3 g"];
-  SENS.forEach((s, i) => { if (p2 > .02) B += tag(s[0] - 6 + (i === 1 ? 0 : 0), s[1] - 70, ro[i], { color: INK, stroke: CYAN, weight: 700, alpha: f1(sm(p2 * 1.4 - .1 * i)), anchor: "c" }); });
+  SENS.forEach((s, i) => { if (p2 > .02) B += tag(s[0] + 40, s[1], ro[i], { color: INK, stroke: CYAN, weight: 700, alpha: f1(sm(p2 * 1.4 - .1 * i)), anchor: "l" }); });
   // lámpara: camioneta de la cámara: sin actividad
 
   // --- P3: fibra ---
@@ -288,7 +290,7 @@ window.renderAt = function (t) {
   }
   if (p3 > .01) {
     A += `<rect x="${EST[0] - 6}" y="${EST[1] - 6}" width="${EST[2] + 12}" height="${EST[3] + 12}" rx="26" fill="none" stroke="${GREEN}" stroke-width="7" opacity="${f1(.9 * p3)}"/>`;
-    B += tag(1130, 725, "~0,1 Mbps", { color: GREEND, stroke: GREEN, weight: 700, size: 30, alpha: f1(p3), anchor: "c" }).replace('y="725"', 'y="725"');
+    B += tag(1130, 842, "~0,1 Mbps", { color: GREEND, stroke: GREEN, weight: 700, size: 30, alpha: f1(p3), anchor: "c" }).replace('y="725"', 'y="725"');
   }
   // --- P4: 5G + VPN ---
   const p4 = a[3];
@@ -331,7 +333,7 @@ window.renderAt = function (t) {
   }
   // --- P6: sin red, guarda y reenvía ---
   const p6 = a[5];
-  const BUF = P(215, Y1, 150);
+  const BUF = P(225, Y1, 132);
   const fill = clamp((t - 16.75) / .65), flush = ease((t - 17.5) / .7);
   if (p6 > .01) {
     // iconos de caída
@@ -348,7 +350,7 @@ window.renderAt = function (t) {
       const tot = plen(pathF);
       for (let k = 0; k < 4; k++) { const u = clamp(flush * 1.5 - k * .12); if (u <= 0 || u >= 1) continue; A += packet(pathPos(pathF, u * tot), ORANGE, 22, 15); }
     }
-    B += tag(BUF[0], BUF[1] - 66, "búfer local", { anchor: "c", alpha: f1(p6), weight: 700 });
+    B += tag(470, 371, "búfer local", { anchor: "c", alpha: f1(p6), weight: 700 }) + `<g opacity="${f1(p6)}">${leader([BUF[0] - 30, BUF[1] - 30], [470 + 40, 371 + 23])}</g>`;
   }
   // --- título de fase ---
   const phase = a.map((v, i) => [v, i]).sort((x, y) => y[0] - x[0])[0];

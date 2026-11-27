@@ -3,7 +3,7 @@
 <canvas id="c" width="1920" height="1080"></canvas>
 <script>
 // Slide 15 - "Una estrella doble con centro en Retiro". Esquema (no mapa). Contenido dentro de 1920x941.
-const W = 1920, H = 1080, T = 14, FADE = 0.8;
+const W = 1920, H = 1080, T = 18, FADE = 0.8;
 window.DURATION = T;
 const ctx = document.getElementById('c').getContext('2d');
 const BG = '#FAFAF8', INK = '#211E16', SEC = '#4A4B47', GREEN = '#84BD00', GREEN_D = '#3F6B00', ORANGE = '#F2A900', CIAN = '#0088CC', GREY = '#DADAD8', SECL = '#BFD39A';
@@ -111,7 +111,7 @@ function station(i, k, hi) {
 }
 
 // ---------- escena ----------
-const CAPS = [[3.0, 8.8, 'Todo converge en Retiro', GREEN], [9.2, 12.0, 'Rosario: centro secundario', CIAN], [12.3, 13.4, 'SD-WAN elige el mejor camino', GREEN]];
+const CAPS = [[3.0, 8.8, 'Todo converge en Retiro', GREEN], [9.2, 12.0, 'Rosario: centro secundario', CIAN], [12.3, 16.8, 'SD-WAN elige el mejor camino', GREEN]];
 function caption(t) {
   CAPS.forEach(c => {
     const a = e((t - c[0]) / .4) * (1 - e((t - c[1]) / .4)); if (a <= 0.01) return;
@@ -130,7 +130,7 @@ function legend(a) {
   });
 }
 function scene(t) {
-  const hiG = win(t, 3.0, 3.6, 8.2, 8.8), hiS = win(t, 9.2, 9.8, 11.9, 12.4), hiW = win(t, 12.2, 12.6, 13.0, 13.4);
+  const hiG = win(t, 3.0, 3.6, 8.2, 8.8), hiS = win(t, 9.2, 9.8, 11.9, 12.4), hiW = win(t, 12.2, 12.6, 16.4, 16.8);
   const aG = 1 - .55 * hiS, aS = 1 - .6 * hiG, aO = 1 - .6 * Math.max(hiG, hiS), tr = e((t - 2.0) / .4);
   const kR = e((t - .05) / .55), kS = e((t - .25) / .55), kC = i => e((t - (.5 + .18 * i)) / .5);
   legend(e((t - .3) / .6));
