@@ -48,3 +48,10 @@ Pendiente:
 4. En Drive quedaron GIF viejos sin uso (`diapo07-andenes.gif`, los de 12 fps sin «-25fps»): mandarlos a la papelera solo si Facu lo confirma.
 
 No commitees ni publiques nada; Facu revisa con `git diff`.
+
+## Actualización 27/11 (mañana)
+- 15: nueva animación esquemática `diapo15-estrella-30fps.gif` (fuente `fig15-estrella.html`), insertada.
+- 19: nueva `diapo19-tren-30fps.gif` (fuente `fig19-tren.html`: regla de distancia, registro de eventos, corte de red), insertada.
+- 24: `diapo24-falla-30fps.gif`, insertada.
+- Textos laterales reescritos en 8, 19 y 24 (antes eran notas de producción) y pie de la 7.
+- Falta: diapositiva 18 con animación propia (`fig18-gabinete.html`, gabinete de borde) y reemplazar la 22 por la de 25 fps.
